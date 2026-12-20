@@ -1,0 +1,133 @@
+{% extends "layouts/base.njk" %}
+{% from "components/macros.njk" import badge, kode, alert, emptyState %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Komponen</h1>
+</div>
+<p>Halaman pengembangan untuk memeriksa token dan komponen di tema Terang dan Gelap. Tidak dipasang di production.</p>
+
+<section class="section">
+  <h2>Warna</h2>
+  {% set warna = [
+    ['bg', 'Latar halaman'], ['surface', 'Menu samping, header tabel'], ['surface-2', 'Hover, badge netral'],
+    ['border', 'Garis pemisah'], ['border-strong', 'Batas isian dan tombol'], ['text', 'Teks utama'],
+    ['text-muted', 'Teks pendukung'], ['accent', 'Tombol utama, tautan'], ['success', 'Aman, Diterima, Selesai'],
+    ['warning', 'Menipis'], ['danger', 'Habis, Void, galat']
+  ] %}
+  <ul class="swatch-list">
+    {% for w in warna %}
+    <li class="swatch-item">
+      <span class="swatch sw-{{ w[0] }}"></span>
+      <span><span class="kode">--{{ w[0] }}</span><br><span class="text-muted">{{ w[1] }}</span></span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section">
+  <h2>Tipografi</h2>
+  <p>Isi halaman 16 px. Isi tabel dan label 14 px. Teks pendukung memakai <span class="text-muted">warna redup</span>.</p>
+  <p>Kode barang dan nomor dokumen memakai huruf kode: {{ kode('B550M') }} {{ kode('TRX-20261219-0012') }}. Huruf yang mirip tetap berbeda: 0 dan O, 1 dan l dan I.</p>
+</section>
+
+<section class="section">
+  <h2>Tombol</h2>
+  <div class="cluster">
+    <button type="button" class="btn btn-primary">Simpan barang</button>
+    <button type="button" class="btn btn-secondary">Batal</button>
+    <button type="button" class="btn btn-danger">Nonaktifkan</button>
+    <button type="button" class="btn btn-ghost">Lihat riwayat</button>
+    <button type="button" class="btn btn-primary" disabled>Simpan dan cetak nota</button>
+    <button type="button" class="btn btn-primary btn-lg">Simpan dan cetak nota</button>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Kolom isian</h2>
+  <div class="form-demo">
+    <div class="field">
+      <label for="demo-nama">Nama barang</label>
+      <input id="demo-nama" type="text" value="Fan casing 12 cm">
+      <span class="hint">Maksimal 150 karakter.</span>
+    </div>
+    <div class="field is-invalid">
+      <label for="demo-sku">SKU</label>
+      <input id="demo-sku" type="text" value="FAN-12-008" aria-invalid="true" aria-describedby="demo-sku-galat">
+      <span class="error" id="demo-sku-galat">SKU FAN-12-008 sudah dipakai barang lain. Gunakan kode yang berbeda.</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Badge status</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Konteks</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for konteks, daftar in BADGES %}
+          {% for status, b in daftar %}
+          <tr><td>{{ konteks }}</td><td>{{ badge(konteks, status) }}</td></tr>
+          {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Pesan inline</h2>
+  <div class="stack">
+    {{ alert('ok', 'PO diterima. Stok 3 barang diperbarui.') }}
+    {{ alert('warn', 'Harga jual lebih kecil dari harga beli. Periksa kembali sebelum menyimpan.') }}
+    {{ alert('bad', 'Transaksi belum tersimpan. Stok Thermal paste 4 g tinggal 3. Ubah jumlahnya.') }}
+  </div>
+</section>
+
+<section class="section">
+  <h2>Tabel</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">SKU</th>
+          <th scope="col">Nama barang</th>
+          <th scope="col">Rak</th>
+          <th scope="col" class="num">Stok (pcs)</th>
+          <th scope="col" class="num">Harga jual</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in barang %}
+        <tr>
+          <td>{{ kode(b.sku) }}</td>
+          <td>{{ b.nama }}<div class="cell-sub">{{ b.merek }}, {{ b.spesifikasi }}</div></td>
+          <td>{{ b.lokasiRak }}</td>
+          <td class="num">{{ b.stok | angka }}</td>
+          <td class="num">{{ b.hargaJual | rupiah }}</td>
+          <td>{{ badge('stok', b.status) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Dialog konfirmasi</h2>
+  <div class="dialog" role="group" aria-labelledby="demo-dialog-judul">
+    <h3 id="demo-dialog-judul">Nonaktifkan CPU cooler tower?</h3>
+    <p>Barang tidak akan muncul di Kasir. Riwayatnya tetap tersimpan.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary">Batal</button>
+      <button type="button" class="btn btn-danger">Nonaktifkan</button>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Keadaan kosong</h2>
+  {{ emptyState('Belum ada pesanan pembelian. Buat PO pertama untuk menambah stok dari supplier.', 'Buat PO', '/pembelian/buat') }}
+</section>
+{% endblock %}

@@ -1,0 +1,133 @@
+/* PartKu: tata letak dan gaya komponen. Hanya memakai var(--...) dari tokens.css (R-01).
+   Tidak ada warna mentah, gradasi, blur, atau bayangan selain var(--shadow-overlay) pada elemen melayang (R-06). */
+
+/* ---------- Bantuan ---------- */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: var(--space-3); top: var(--space-3); z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border-strong); border-radius: var(--r-control);
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+.icon { flex: none; }
+.stack > * + * { margin-top: var(--space-3); }
+.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+
+/* ---------- Shell ---------- */
+.shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
+
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: var(--space-4) 0;
+}
+.sidebar-brand { padding: 0 var(--space-4) var(--space-4); font-size: var(--text-xl); font-weight: 700; }
+.menu { list-style: none; margin: 0; padding: 0; }
+.menu a {
+  display: flex; align-items: center; min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  color: var(--text); text-decoration: none;
+  transition: background-color var(--dur) var(--ease);
+}
+.menu a:hover { background: var(--surface-2); color: var(--text); }
+.menu a.is-active { background: var(--surface-2); font-weight: 700; }
+
+.main { min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: var(--space-3);
+  height: var(--topbar-h); padding: 0 var(--space-5);
+  background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.topbar-actions { display: flex; align-items: center; gap: var(--space-4); margin-left: auto; }
+.user { font-size: var(--text-sm); line-height: var(--leading-tight); text-align: right; }
+.user-nama { display: block; font-weight: 600; }
+
+.breadcrumb ol {
+  display: flex; flex-wrap: wrap; gap: var(--space-2);
+  margin: 0; padding: 0; list-style: none;
+  font-size: var(--text-sm); color: var(--text-muted);
+}
+.breadcrumb li + li::before { content: "/"; margin-right: var(--space-2); }
+.breadcrumb a { color: var(--text-muted); }
+.breadcrumb [aria-current="page"] { color: var(--text); font-weight: 600; }
+
+.content { width: 100%; max-width: var(--content-max); padding: var(--space-5); }
+
+.btn-icon { width: 2.5rem; padding: 0; }
+.drawer-toggle { display: none; }
+
+/* ---------- Halaman ---------- */
+.page-header {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-3); margin-bottom: var(--space-5);
+}
+.page-header h1 { margin: 0; }
+.section { margin-top: var(--space-6); }
+
+.empty-state {
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+}
+.empty-state p { margin-bottom: var(--space-4); }
+
+.cell-sub { color: var(--text-muted); font-size: var(--text-sm); }
+
+/* ---------- Dialog (bentuk statis; perilaku dialog dibuat di Sprint 2) ---------- */
+.dialog h3 { margin-bottom: var(--space-2); }
+.dialog-actions { display: flex; gap: var(--space-3); margin-top: var(--space-4); }
+
+/* ---------- Halaman komponen (dev) ---------- */
+.form-demo { max-width: 28rem; }
+.swatch-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-3); margin: 0; padding: 0; list-style: none;
+}
+.swatch-item { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); }
+.swatch {
+  flex: none; width: 2.5rem; height: 2.5rem;
+  border: 1px solid var(--border-strong); border-radius: var(--r-control);
+}
+.sw-bg { background: var(--bg); }
+.sw-surface { background: var(--surface); }
+.sw-surface-2 { background: var(--surface-2); }
+.sw-border { background: var(--border); }
+.sw-border-strong { background: var(--border-strong); }
+.sw-text { background: var(--text); }
+.sw-text-muted { background: var(--text-muted); }
+.sw-accent { background: var(--accent); }
+.sw-success { background: var(--success); }
+.sw-warning { background: var(--warning); }
+.sw-danger { background: var(--danger); }
+
+/* ---------- Layar sempit: menu samping menjadi drawer ---------- */
+@media (max-width: 768px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 30;
+    width: var(--sidebar-w); height: 100%;
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform var(--dur) var(--ease), visibility 0s var(--dur);
+  }
+  .sidebar.is-open {
+    transform: none; visibility: visible;
+    box-shadow: var(--shadow-overlay);
+    transition: transform var(--dur) var(--ease), visibility 0s;
+  }
+  .shell-backdrop { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; background: var(--overlay); }
+  .drawer-toggle { display: inline-flex; }
+  .topbar { padding: 0 var(--space-3); }
+  .content { padding: var(--space-4); }
+}
+
+/* ---------- Cetak: hanya isi, tanpa menu dan top bar (nota: Sprint 1) ---------- */
+@media print {
+  .sidebar, .topbar, .shell-backdrop, .skip-link { display: none !important; }
+  .shell { display: block; }
+  .content { max-width: none; padding: 0; }
+}

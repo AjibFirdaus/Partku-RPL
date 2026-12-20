@@ -1,0 +1,13 @@
+{% extends "layouts/base.njk" %}
+{% from "components/macros.njk" import emptyState %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Dashboard</h1>
+</div>
+{# TODO (KTA-12): ganti dengan isi P02 sesuai 08-page-specs.md. #}
+<div class="empty-state">
+  <p>Dashboard belum dibuat. Halaman ini dikerjakan di Sprint 2.</p>
+  {% if devMode %}<a class="btn btn-secondary" href="/dev/komponen">Buka halaman komponen</a>{% endif %}
+</div>
+{% endblock %}

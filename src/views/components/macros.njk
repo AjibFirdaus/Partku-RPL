@@ -1,0 +1,23 @@
+{# Makro komponen: badge status, label SKU, pesan inline, keadaan kosong (06 §7). #}
+
+{% macro badge(konteks, status) %}
+  {% set b = BADGES[konteks][status] %}
+  <span class="badge {{ b.kelas }}">{{ icon(b.ikon, 16) }}{{ b.label }}</span>
+{% endmacro %}
+
+{% macro kode(teks) %}<span class="kode">{{ teks }}</span>{% endmacro %}
+
+{% macro alert(jenis, teks) %}
+  {% set ikon = {'ok': 'circle-check', 'warn': 'triangle-alert', 'bad': 'circle-x'}[jenis] %}
+  <div class="alert alert-{{ jenis }}" role="{{ 'alert' if jenis == 'bad' else 'status' }}">
+    {{ icon(ikon) }}<span>{{ teks }}</span>
+  </div>
+{% endmacro %}
+
+{# Keadaan kosong: satu kalimat yang menjelaskan kenapa kosong, satu tombol langkah berikutnya. #}
+{% macro emptyState(teks, label, href) %}
+  <div class="empty-state">
+    <p>{{ teks }}</p>
+    {% if href %}<a class="btn btn-primary" href="{{ href }}">{{ label }}</a>{% endif %}
+  </div>
+{% endmacro %}

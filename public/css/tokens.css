@@ -1,0 +1,303 @@
+/* ==========================================================================
+   PartKu — tokens.css
+   Satu-satunya tempat warna, ukuran huruf, spasi, radius, dan motion.
+   ATURAN: tidak boleh ada kode warna heksadesimal di file CSS lain.
+   Cek: lihat 07-frontend-anti-slop.md §11.
+   Letakkan di: public/css/tokens.css
+   ========================================================================== */
+
+/* ---------- 1. Warna: tema Terang (default) ---------- */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg:            #FFFFFF;  /* latar halaman */
+  --surface:       #F4F5F7;  /* sidebar, header tabel, panel */
+  --surface-2:     #EBEEF2;  /* hover baris, badge netral */
+  --border:        #D8DDE4;  /* garis pemisah dekoratif */
+  --border-strong: #6B7684;  /* batas kolom isian dan tombol (kontras 3:1) */
+
+  --text:          #18212B;
+  --text-muted:    #505B68;
+
+  --accent:        #1E4FA8;
+  --accent-hover:  #173F86;
+  --on-accent:     #FFFFFF;
+  --focus:         #1E4FA8;
+
+  --success:       #17703A;
+  --success-bg:    #E4F3E9;
+  --warning:       #8A5200;
+  --warning-bg:    #FCEFD6;
+  --danger:        #B42318;
+  --danger-bg:     #FCE6E3;
+  --on-danger:     #FFFFFF;
+
+  --overlay:        rgba(24, 33, 43, 0.45);
+  --shadow-overlay: 0 8px 24px rgba(24, 33, 43, 0.18);
+}
+
+/* ---------- 2. Warna: tema Gelap ----------
+   Dua blok di bawah isinya sama: satu untuk pilihan otomatis mengikuti
+   perangkat, satu untuk pilihan manual lewat data-theme="dark".
+   Kalau mengubah warna gelap, ubah KEDUANYA. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg:            #111823;
+    --surface:       #18212E;
+    --surface-2:     #1F2A3A;
+    --border:        #2A3647;
+    --border-strong: #7E8A9B;
+
+    --text:          #E8EDF4;
+    --text-muted:    #A3AFBF;
+
+    --accent:        #8DB4F5;
+    --accent-hover:  #A9C6F8;
+    --on-accent:     #0B1424;
+    --focus:         #8DB4F5;
+
+    --success:       #63D08D;
+    --success-bg:    #12301F;
+    --warning:       #F2B964;
+    --warning-bg:    #3A2A0E;
+    --danger:        #FF9087;
+    --danger-bg:     #3D1714;
+    --on-danger:     #2A0A07;
+
+    --overlay:        rgba(0, 0, 0, 0.6);
+    --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg:            #111823;
+  --surface:       #18212E;
+  --surface-2:     #1F2A3A;
+  --border:        #2A3647;
+  --border-strong: #7E8A9B;
+
+  --text:          #E8EDF4;
+  --text-muted:    #A3AFBF;
+
+  --accent:        #8DB4F5;
+  --accent-hover:  #A9C6F8;
+  --on-accent:     #0B1424;
+  --focus:         #8DB4F5;
+
+  --success:       #63D08D;
+  --success-bg:    #12301F;
+  --warning:       #F2B964;
+  --warning-bg:    #3A2A0E;
+  --danger:        #FF9087;
+  --danger-bg:     #3D1714;
+  --on-danger:     #2A0A07;
+
+  --overlay:        rgba(0, 0, 0, 0.6);
+  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- 3. Tipografi, spasi, bentuk, gerak (sama di kedua tema) ---------- */
+:root {
+  --font-ui:   "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-kode: "Atkinson Hyperlegible Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --text-xs:   0.75rem;    /* 12 px: hanya keterangan sangat kecil */
+  --text-sm:   0.875rem;   /* 14 px: tabel, label, badge */
+  --text-base: 1rem;       /* 16 px: isi */
+  --text-lg:   1.125rem;   /* 18 px */
+  --text-xl:   1.375rem;   /* 22 px: judul bagian */
+  --text-2xl:  1.75rem;    /* 28 px: judul halaman */
+  --leading-body:  1.5;
+  --leading-tight: 1.25;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --r-control: 4px;        /* tombol, kolom isian */
+  --r-panel:   8px;        /* dialog, dropdown */
+  --r-pill:    999px;      /* badge */
+
+  --dur:  120ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --sidebar-w:   14.5rem;
+  --topbar-h:    3.5rem;
+  --content-max: 75rem;
+}
+
+/* ---------- 4. Dasar ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 100%; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+}
+
+h1, h2, h3 { margin: 0 0 var(--space-3); line-height: var(--leading-tight); font-weight: 700; }
+h1 { font-size: var(--text-2xl); }
+h2 { font-size: var(--text-xl); }
+h3 { font-size: var(--text-lg); }
+
+p { margin: 0 0 var(--space-3); max-width: 70ch; }
+
+a { color: var(--accent); text-underline-offset: 0.15em; }
+a:hover { color: var(--accent-hover); }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.text-muted { color: var(--text-muted); }
+
+/* Angka: rata kanan dan lebar sama, wajib untuk kolom uang dan stok */
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Kode barang dan nomor dokumen: tampil seperti label rak.
+   Satu-satunya tempat huruf mono dipakai. */
+.kode {
+  display: inline-block;
+  font-family: var(--font-kode);
+  font-size: var(--text-sm);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  background: var(--bg);
+  white-space: nowrap;
+}
+
+/* ---------- 5. Tombol ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.btn-lg { min-height: 3rem; padding: 0 var(--space-5); }
+
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent-hover); color: var(--on-accent); }
+
+.btn-secondary { background: var(--bg); color: var(--text); border-color: var(--border-strong); }
+.btn-secondary:hover { background: var(--surface-2); color: var(--text); }
+
+.btn-danger { background: var(--danger); color: var(--on-danger); }
+.btn-danger:hover { filter: brightness(0.92); }
+
+.btn-ghost { background: transparent; color: var(--accent); }
+.btn-ghost:hover { background: var(--surface-2); }
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+
+/* ---------- 6. Formulir ---------- */
+.field { display: grid; gap: var(--space-1); margin-bottom: var(--space-4); }
+.field > label { font-size: var(--text-sm); font-weight: 600; }
+.field .hint { font-size: var(--text-sm); color: var(--text-muted); }
+
+.field input,
+.field select,
+.field textarea {
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-control);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.field ::placeholder { color: var(--text-muted); }
+
+.field.is-invalid input,
+.field.is-invalid select,
+.field.is-invalid textarea { border-color: var(--danger); }
+.field .error { font-size: var(--text-sm); color: var(--danger); }
+
+/* ---------- 7. Tabel ---------- */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); }
+
+.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.table th {
+  position: sticky; top: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-strong);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.table td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); vertical-align: top; }
+.table tbody tr:hover { background: var(--surface); }
+.table th.num, .table td.num { text-align: right; }
+
+/* ---------- 8. Badge status: selalu ikon + teks, jangan hanya warna ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 1.5rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--r-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-ok      { background: var(--success-bg); color: var(--success); }
+.badge-warn    { background: var(--warning-bg); color: var(--warning); }
+.badge-bad     { background: var(--danger-bg);  color: var(--danger); }
+.badge-info    { background: var(--surface-2);  color: var(--accent); }
+.badge-neutral { background: var(--surface-2);  color: var(--text-muted); }
+
+/* ---------- 9. Pesan inline (tanpa garis warna di sisi) ---------- */
+.alert { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--r-control); font-size: var(--text-sm); }
+.alert-ok   { background: var(--success-bg); color: var(--success); }
+.alert-warn { background: var(--warning-bg); color: var(--warning); }
+.alert-bad  { background: var(--danger-bg);  color: var(--danger); }
+
+/* ---------- 10. Overlay (dialog, dropdown): satu-satunya yang boleh punya bayangan ---------- */
+.overlay-backdrop { position: fixed; inset: 0; background: var(--overlay); }
+.dialog {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-overlay);
+  padding: var(--space-5);
+  max-width: 28rem;
+}
+
+/* ---------- 11. Gerak dan cetak ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #FFFFFF; color: #000000; }
+}

@@ -1,0 +1,216 @@
+// Draf skema PartKu, diturunkan dari kamus data 05-architecture-data.md §6.2.
+// Penamaan model dan kolom diputuskan Oky; draf ini untuk ditinjau dan disempurnakan.
+// Aturan: uang = Int Rupiah (ADR-006); status = String yang dibatasi konstanta TypeScript
+// (src/config/constants.ts), bukan enum basis data; stok hanya ditulis StockService.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  nama         String
+  username     String   @unique
+  passwordHash String
+  role         String // 'admin' | 'kasir'
+  aktif        Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  penjualan     Sale[]          @relation("SaleKasir")
+  penjualanVoid Sale[]          @relation("SaleVoidOleh")
+  poDibuat      PurchaseOrder[] @relation("PoDibuatOleh")
+  poDiterima    PurchaseOrder[] @relation("PoDiterimaOleh")
+  poDibatalkan  PurchaseOrder[] @relation("PoDibatalkanOleh")
+  mutasiStok    StockMovement[]
+
+  @@map("users")
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  nama      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id           Int      @id @default(autoincrement())
+  sku          String   @unique // dinormalisasi ke huruf besar sebelum disimpan (BR-06)
+  nama         String
+  categoryId   Int
+  merek        String
+  spesifikasi  String? // spesifikasi kunci, dapat dicari
+  lokasiRak    String?
+  satuan       String   @default("pcs")
+  garansiBulan Int      @default(0)
+  hargaBeli    Int
+  hargaJual    Int
+  stok         Int      @default(0) // hanya ditulis StockService; CHECK (stok >= 0) di migrasi
+  stokMinimum  Int      @default(0)
+  aktif        Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  category   Category            @relation(fields: [categoryId], references: [id])
+  poItems    PurchaseOrderItem[]
+  saleItems  SaleItem[]
+  mutasiStok StockMovement[]
+
+  @@index([nama])
+  @@index([merek])
+  @@index([categoryId])
+  @@map("products")
+}
+
+model Supplier {
+  id        Int      @id @default(autoincrement())
+  nama      String
+  kontak    String?
+  telepon   String?
+  alamat    String?
+  aktif     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  purchaseOrders PurchaseOrder[]
+
+  @@map("suppliers")
+}
+
+model PurchaseOrder {
+  id             Int       @id @default(autoincrement())
+  nomor          String    @unique // PO-YYYYMMDD-NNNN (BR-08)
+  supplierId     Int
+  tanggal        DateTime  @default(now())
+  status         String    @default("draft") // draft | dipesan | diterima | dibatalkan (BR-02)
+  total          Int       @default(0)
+  catatan        String?
+  alasanBatal    String?
+  dibuatOleh     Int
+  diterimaOleh   Int?
+  diterimaPada   DateTime?
+  // Tambahan terhadap kamus data: P11 menampilkan siapa yang membatalkan. Perlu masuk 05 §6.2.
+  dibatalkanOleh Int?
+  dibatalkanPada DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  supplier   Supplier            @relation(fields: [supplierId], references: [id])
+  pembuat    User                @relation("PoDibuatOleh", fields: [dibuatOleh], references: [id])
+  penerima   User?               @relation("PoDiterimaOleh", fields: [diterimaOleh], references: [id])
+  pembatal   User?               @relation("PoDibatalkanOleh", fields: [dibatalkanOleh], references: [id])
+  items      PurchaseOrderItem[]
+
+  @@index([status])
+  @@index([supplierId])
+  @@index([tanggal])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id              Int      @id @default(autoincrement())
+  purchaseOrderId Int
+  productId       Int
+  qty             Int
+  hargaBeli       Int
+  subtotal        Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  product       Product       @relation(fields: [productId], references: [id])
+
+  @@unique([purchaseOrderId, productId])
+  @@index([productId])
+  @@map("purchase_order_items")
+}
+
+model Sale {
+  id         Int       @id @default(autoincrement())
+  nomor      String    @unique // TRX-YYYYMMDD-NNNN (BR-08)
+  tanggal    DateTime  @default(now())
+  kasirId    Int
+  total      Int
+  bayar      Int
+  kembalian  Int
+  status     String    @default("selesai") // selesai | void
+  alasanVoid String?
+  voidOleh   Int?
+  voidPada   DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  kasir   User       @relation("SaleKasir", fields: [kasirId], references: [id])
+  pembatal User?     @relation("SaleVoidOleh", fields: [voidOleh], references: [id])
+  items   SaleItem[]
+
+  @@index([tanggal])
+  @@index([kasirId, tanggal])
+  @@index([status])
+  @@map("sales")
+}
+
+model SaleItem {
+  id                   Int      @id @default(autoincrement())
+  saleId               Int
+  productId            Int
+  // Snapshot (BR-04): nilai saat transaksi, tidak berubah walau data barang berubah
+  skuSnapshot          String
+  namaSnapshot         String
+  garansiBulanSnapshot Int      @default(0)
+  qty                  Int
+  hargaJual            Int
+  subtotal             Int
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  sale    Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([saleId])
+  @@index([productId])
+  @@map("sale_items")
+}
+
+// Append-only: tidak ada UPDATE atau DELETE (BR-10).
+model StockMovement {
+  id          Int      @id @default(autoincrement())
+  productId   Int
+  jenis       String // stok_awal | pembelian | penjualan | void | penyesuaian
+  perubahan   Int
+  stokSebelum Int
+  stokSesudah Int
+  refTipe     String? // 'purchase_order' | 'sale'
+  refId       Int?
+  catatan     String?
+  userId      Int
+  createdAt   DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+
+  @@index([productId, createdAt])
+  @@map("stock_movements")
+}
+
+// Penomoran dokumen per hari (BR-08). Diambil dengan satu perintah atomik di dalam transaksi.
+model DocumentCounter {
+  tanggal   String // YYYYMMDD
+  jenis     String // TRX | PO
+  terakhir  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([tanggal, jenis])
+  @@map("document_counters")
+}
