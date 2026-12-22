@@ -68,12 +68,14 @@ Ketua membangun website, dan website itu adalah kebenaran produk. Dokumen analis
 | 19 Des 2026 | Versi awal paket dokumen | | semua | Ketua | ✔ |
 | 20 Des 2026 | Basis data diganti dari SQLite ke PostgreSQL; seed dipisah dari `migrate reset` (Prisma 7), jadi pemulihan data memakai `npm run db:reset` | Keputusan Ketua | `01` §7, §8, §11; `03` NFR-SAFE-02, §7; `05` §3, §6.2, §8, §9, §10, ADR-008, ADR-009; `09` §5, TC-INV-07, TC-NFR-09, TC-NFR-13; `10` §6, RSK-06, §11; `11` OKY-05, OKY-11, KTA-01, KTA-02 | Ketua | ✔ |
 | 20 Des 2026 | Kerangka repo dibuat; PO mendapat kolom `dibatalkanOleh` dan `dibatalkanPada` (P11 menampilkan siapa yang membatalkan); versi Prisma dipin 7.10.1 | Temuan saat menulis draf `schema.prisma` | `01` §7; `05` §6.1, §6.2 | Ketua | ✔ |
+| 20 Des 2026 | Login selesai (KTA-04): CSRF memakai token di sesi (bukan paket), `SESSION_SECRET` dan `SESSION_TIMEOUT_MENIT` ditambahkan ke konfigurasi, pagar peran per alamat, TC-AUTH-07 dan 08 ditambahkan, TC-NFR-05 (b) diubah dari 419 ke 403 | Keputusan saat implementasi login; 419 bukan kode HTTP standar | `01` §7; `03` §8; `05` §9, ADR-011; `09` TC-AUTH-03, 07, 08, TC-NFR-05 | Ketua | ✔ |
 
 ### 2.2 Decision log
 
 | Tanggal | Keputusan | Alternatif | Alasan | Pemutus |
 |---|---|---|---|---|
 | 20 Des 2026 | Basis data PostgreSQL | SQLite (usulan awal) | Keputusan Ketua | Ketua |
+| 20 Des 2026 | CSRF dengan token sinkron di sesi (ADR-011) | Paket `csrf-csrf` (double-submit) | Cookie `__Host-` memerlukan HTTPS, toko memakai http lokal | Ketua |
 
 ---
 

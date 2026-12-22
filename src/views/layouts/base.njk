@@ -1,27 +1,7 @@
-<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if pageTitle %}{{ pageTitle }} - {% endif %}PartKu</title>
-  {# Skrip awal tema: berjalan sebelum CSS dimuat supaya halaman tidak berkedip terang (06 §9, TC-UI-01). #}
-  <script nonce="{{ cspNonce }}">
-    (function () {
-      try {
-        var t = localStorage.getItem('partku-theme');
-        if (t === 'light' || t === 'dark') {
-          document.documentElement.setAttribute('data-theme', t);
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <link rel="stylesheet" href="/css/fonts.css">
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/app.css">
-  <script src="/js/theme.js" defer></script>
-  <script src="/js/shell.js" defer></script>
-</head>
-<body>
+{% extends "layouts/document.njk" %}
+
+{# Shell untuk semua halaman setelah masuk: menu samping, top bar, isi (08-page-specs.md §0). #}
+{% block body %}
   <a class="skip-link" href="#konten">Lewati ke isi halaman</a>
   <div class="shell">
     <aside class="sidebar" id="sidebar">
@@ -55,11 +35,22 @@
             <span data-theme-label>Mode gelap</span>
           </button>
           {% if user %}
-          {# TODO (KTA-04): tambahkan menu Keluar (POST /logout) di sini. #}
-          <div class="user">
-            <span class="user-nama">{{ user.nama }}</span>
-            <span class="text-muted">{{ user.peran }}</span>
-          </div>
+          <details class="user-menu">
+            <summary aria-label="Menu pengguna: {{ user.nama }}, {{ user.peran }}">
+              {{ icon('circle-user') }}
+              <span class="user">
+                <span class="user-nama">{{ user.nama }}</span>
+                <span class="text-muted">{{ user.peran }}</span>
+              </span>
+              {{ icon('chevron-down', 16) }}
+            </summary>
+            <div class="user-menu-panel">
+              <form method="post" action="/logout">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                <button type="submit" class="btn btn-ghost btn-menu">{{ icon('log-out') }}Keluar</button>
+              </form>
+            </div>
+          </details>
           {% endif %}
         </div>
       </header>
@@ -68,5 +59,4 @@
       </main>
     </div>
   </div>
-</body>
-</html>
+{% endblock %}

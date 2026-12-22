@@ -3,8 +3,9 @@
 Sistem informasi toko part komputer: stok, pembelian dari supplier, dan penjualan di kasir (Tubes RPL kelas B).
 Node.js + TypeScript, Express 5, Nunjucks, Prisma 7, PostgreSQL. Dokumen lengkap ada di `docs/`.
 
-Status: kerangka repo (Sprint 0). Sudah ada shell layout, tema Terang dan Gelap, font lokal, halaman galat, halaman
-komponen, skema basis data (draf), dan data seed. Login, barang, kasir, dan lainnya dikerjakan mulai Sprint 1.
+Status: Sprint 1 berjalan. Sudah ada shell layout, tema Terang dan Gelap, font lokal, halaman galat, halaman komponen,
+skema basis data (draf), data seed, dan **login** (KTA-04: sesi, CSRF, pembatas percobaan, peran Admin dan Kasir).
+Barang, kasir, dan lainnya menyusul.
 
 ## Kebutuhan
 
@@ -20,7 +21,10 @@ komponen, skema basis data (draf), dan data seed. Login, barang, kasir, dan lain
    CREATE DATABASE partku_test;
    ```
 
-2. Salin `.env.example` ke `.env`, lalu sesuaikan `DATABASE_URL` dan `TEST_DATABASE_URL` dengan user dan password PostgreSQL Anda.
+2. Salin `.env.example` ke `.env`, lalu sesuaikan:
+   - `DATABASE_URL` dan `TEST_DATABASE_URL`: user dan password PostgreSQL Anda.
+   - `SESSION_SECRET`: teks acak minimal 32 karakter. Buat dengan
+     `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Aplikasi menolak jalan tanpa nilai ini.
 
 3. Pasang dependensi (otomatis menjalankan `prisma generate`):
 
@@ -50,19 +54,26 @@ komponen, skema basis data (draf), dan data seed. Login, barang, kasir, dan lain
    npm run dev
    ```
 
-   Buka http://localhost:3000. Setelah langkah 4 selesai, `npm run db:reset` mengosongkan basis data dan mengisi seed lagi kapan saja.
+   Buka http://localhost:3000 dan masuk dengan akun seed di bawah. Setelah langkah 4 selesai, `npm run db:reset` mengosongkan basis data dan mengisi seed lagi kapan saja.
 
 ## Halaman yang tersedia
 
 | Alamat | Isi |
 |---|---|
-| `/dashboard` | Halaman awal (masih kerangka, dikerjakan di Sprint 2) |
-| `/dev/komponen` | Token dan komponen di dua tema; hanya saat pengembangan |
-| `/health` | Memeriksa koneksi ke PostgreSQL |
-| alamat lain di menu | Menampilkan halaman 404 sampai modulnya dibuat |
+| `/login` | Masuk (P01). Tamu hanya bisa membuka halaman ini |
+| `/dashboard` | Halaman awal Admin (masih kerangka, dikerjakan di Sprint 2) |
+| `/kasir` | Halaman awal Kasir (masih kerangka, dikerjakan di KTA-08) |
+| `/dev/komponen` | Token dan komponen di dua tema; hanya Admin dan hanya saat pengembangan |
+| `/health` | Memeriksa koneksi ke PostgreSQL; terbuka tanpa login |
+| alamat lain di menu | Halaman 404 sampai modulnya dibuat |
 
 Akun seed: `admin` / `admin123` (Admin), `kasir1` / `kasir123` (Kasir). Ganti sebelum demo online.
-Sebelum login selesai, peran untuk melihat menu diatur lewat `DEV_ROLE` (`admin` atau `kasir`) di `.env`.
+Username tidak membedakan huruf besar dan kecil; simpan username dalam huruf kecil saat menambah pengguna.
+
+Aturan login (FR-AUTH-01..04): pesan gagal selalu "Username atau password salah." (tidak menyebut mana yang salah, akun
+nonaktif sama), 5 percobaan gagal per menit per IP, ID sesi diganti saat masuk, sesi berakhir setelah
+`SESSION_TIMEOUT_MENIT` (bawaan 120) tanpa aktivitas, dan akun yang dinonaktifkan langsung kehilangan akses. Kasir yang
+membuka alamat khusus Admin mendapat halaman 403; pengguna yang belum masuk diarahkan ke `/login`.
 
 ## Perintah
 
@@ -71,7 +82,8 @@ Sebelum login selesai, peran untuk melihat menu diatur lewat `DEV_ROLE` (`admin`
 | `npm run dev` | Server dengan muat ulang otomatis |
 | `npm start` | Server tanpa muat ulang |
 | `npm run typecheck` | Pemeriksaan tipe TypeScript |
-| `npm test` | Vitest (unit dan integrasi, memakai `partku_test`) |
+| `npm test` | Menerapkan migrasi ke `partku_test` (`db:test:setup`), lalu Vitest (unit dan integrasi) |
+| `npm run db:test:setup` | Hanya menerapkan migrasi ke `partku_test` |
 | `npm run db:migrate` | `prisma migrate dev` |
 | `npm run db:seed` | Mengisi data seed (menolak bila sudah ada data) |
 | `npm run db:reset` | Mengosongkan basis data, menerapkan migrasi, lalu seed |
@@ -86,8 +98,8 @@ prisma/         schema.prisma (draf), seed.ts, seed-data.ts
 src/app.ts      Express: middleware, keamanan, rute
 src/config/     env, konstanta status, menu per peran
 src/lib/        prisma, format Rupiah dan tanggal, ikon Lucide, peta badge
-src/middleware/ dev-user (sementara), shell, halaman galat
-src/modules/    satu modul satu folder; service memegang aturan bisnis
+src/middleware/ auth (login dan peran), session, csrf, shell, halaman galat
+src/modules/    satu modul satu folder; service memegang aturan bisnis (auth sudah berisi login)
 src/views/      layouts, components (makro), pages, errors, dev
 public/         css (tokens.css, app.css, fonts.css), js (theme.js, shell.js), fonts
 tests/          unit dan integration
@@ -96,12 +108,25 @@ docs/           paket dokumen (01 sampai 11)
 
 ## Yang masih sementara
 
-- `src/middleware/dev-user.ts` memberi pengguna tiruan. Aplikasi menolak jalan dengan `NODE_ENV=production` selama berkas ini dipakai. Ganti dengan sesi login, `requireLogin`, dan `requireRole` di KTA-04.
-- Menu Keluar belum ada di top bar (menunggu KTA-04).
-- CSRF, `express-session`, dan `express-rate-limit` belum dipasang. Untuk CSRF pilih paket yang masih dipelihara (`csurf` sudah ditinggalkan; `csrf-csrf` salah satu kandidat, cek dulu statusnya).
+- Halaman `/dashboard` dan `/kasir` hanya kerangka; Barang, Penjualan, dan modul lain menampilkan 404 sampai dibuat.
+- Penyimpanan sesi di memori: sesi hilang saat server dimulai ulang. Cukup untuk demo; opsi `connect-pg-simple` ada di `docs/05` §9.
+- `NODE_ENV=production` lewat http: cookie sesi tidak diberi `Secure` (otomatis hanya untuk HTTPS). Untuk HTTPS di belakang proxy, atur `trust proxy`.
 - Prisma dipin ke 7.10.1. Jangan jalankan `npm install prisma` tanpa versi: tag `latest` di npm saat ini menunjuk ke 8.0.0-rc.
 
 ## Aturan UI
 
 Semua warna, ukuran huruf, spasi, dan radius berasal dari `tokens.css` (`docs/07-frontend-anti-slop.md`). Pemeriksaan
 otomatis ada di 07 §11. Dua hasil yang sah: `box-shadow` pada drawer menu (elemen melayang) dan `font-family` di `fonts.css` (`@font-face`).
+
+## Git
+
+```bash
+git init -b main
+git add .
+git commit -m "chore: kerangka repo PartKu"
+git branch dev
+git remote add origin <alamat-repo-github>
+git push -u origin main dev
+```
+
+Cabang `main` hanya diubah lewat PR dari `dev`. Format commit: `jenis(modul): deskripsi` (lihat `docs/10-team-workflow.md` §6).

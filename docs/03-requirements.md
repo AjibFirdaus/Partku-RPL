@@ -235,7 +235,7 @@ Properti NFR (Materi 5): speed → NFR-PERF; ease of use → NFR-QUAL-01, NFR-QU
 
 | UR | FR | UC | Halaman | TC |
 |---|---|---|---|---|
-| UR-01 | FR-AUTH-01..05 | UC-01, UC-02 | P01, P16, P17 | TC-AUTH-01..06 |
+| UR-01 | FR-AUTH-01..05 | UC-01, UC-02 | P01, P16, P17 | TC-AUTH-01..08 |
 | UR-02 | FR-INV-01..05, FR-UI-02 | UC-03, UC-04 | P03, P04, P06 | TC-INV-01..06, TC-INV-11, TC-UI-03 |
 | UR-03 | FR-INV-06, FR-INV-07, FR-REP-04, FR-UI-03 | UC-05, UC-16 | P03, P05, P15 | TC-INV-07, TC-INV-08, TC-REP-04, TC-UI-04 |
 | UR-04 | FR-PUR-01..08 | UC-07..UC-10 | P08..P11 | TC-PUR-01..09 |

@@ -506,11 +506,11 @@ Void memakai pola yang sama: `updateMany where status = 'selesai'` ke `void`, la
 |---|---|
 | Password bocor | Hash `bcryptjs` atau `argon2`; password tidak pernah dicatat di log |
 | Akses di luar peran | Middleware peran di setiap rute; pemeriksaan kepemilikan (Kasir hanya transaksi miliknya) |
-| CSRF | Token CSRF di semua form memakai paket yang masih dipelihara (`csurf` sudah ditinggalkan) |
+| CSRF | Token sinkron yang disimpan di sesi (`src/middleware/csrf.ts`), dikirim lewat kolom `_csrf` di semua form POST; permintaan tanpa token yang cocok ditolak 403 (ADR-011) |
 | XSS | *Autoescape* Nunjucks tetap aktif; filter `safe` tidak dipakai untuk input pengguna |
 | SQL injection | Prisma memakai query berparameter; `$queryRawUnsafe` dilarang, `$queryRaw` hanya dengan *template tag* |
-| Sesi dicuri | Cookie `HttpOnly` dan `SameSite=Lax` (`Secure` bila HTTPS); sesi berakhir 120 menit idle (`rolling`) |
-| Brute force login | `express-rate-limit` pada `/login`: 5 percobaan per menit per IP |
+| Sesi dicuri | Cookie `HttpOnly` dan `SameSite=Lax` (`Secure` bila HTTPS); sesi berakhir 120 menit idle (`rolling`, diatur `SESSION_TIMEOUT_MENIT`); ID sesi diganti saat login; pengguna dibaca dari basis data di tiap permintaan sehingga akun yang dinonaktifkan langsung kehilangan akses |
+| Brute force login | `express-rate-limit` pada `/login`: 5 percobaan gagal per menit per IP (login yang berhasil tidak dihitung, karena pengguna toko bisa berbagi satu IP) |
 | Header berbahaya | `helmet` |
 
 Catatan batasan untuk laporan: penyimpanan sesi di memori hilang saat server dimulai ulang dan tidak cocok untuk produksi; cukup untuk demo. Karena PostgreSQL sudah tersedia, sesi dapat dipindah ke tabel di basis data (misalnya paket `connect-pg-simple`) bila waktu ada; ini opsional dan bukan Must.
@@ -531,7 +531,7 @@ partku/
 │  ├─ app.ts                  # Express: middleware, sesi, rute
 │  ├─ config/                 # env, konstanta (status, batas uang)
 │  ├─ lib/                    # prisma client, format Rupiah dan tanggal, CSRF
-│  ├─ middleware/             # requireLogin, requireRole, errorHandler
+│  ├─ middleware/             # auth (wajibLogin, wajibPeran), session, csrf, shell, errors
 │  ├─ modules/                # satu modul satu folder (NFR-QUAL-02)
 │  │  ├─ auth/                # routes, controller, schema (zod)
 │  │  ├─ inventory/
@@ -578,3 +578,4 @@ Bila stack berubah, pertahankan **lapisan dan aturan §1–2**: controller tipis
 | ADR-008 | PostgreSQL sebagai basis data (menggantikan usulan awal SQLite, 20 Des) | Keputusan Ketua; penulis bersamaan ditangani per baris, dan transaksi interaktif Prisma berjalan pada server basis data sungguhan | Setiap mesin (pengembang, penguji, demo) membutuhkan server PostgreSQL: pakai Docker Compose atau pemasangan lokal, siapkan basis data `partku` dan `partku_test`, perbarui mitigasi RSK-06; seed dijalankan terpisah dari `migrate reset` (Prisma 7) |
 | ADR-009 | Update bersyarat atomik, bukan kunci baris, untuk stok dan perpindahan status | API Prisma tidak punya `SELECT ... FOR UPDATE`; pola ini aman di PostgreSQL pada isolasi bawaan (READ COMMITTED) | Setiap perubahan stok dan status memeriksa jumlah baris yang berubah (§8) |
 | ADR-010 | Express 5 dengan template Nunjucks sebagai server | Versi aktif dan default di npm, ekosistem terbesar, performa lebih dari cukup untuk skala toko kecil | Validasi, CSRF, dan sesi dirangkai dari paket terpisah |
+| ADR-011 | CSRF memakai token sinkron di sesi, bukan paket double-submit | Sesi sudah ada; paket double-submit (misalnya `csrf-csrf`) memakai cookie berawalan `__Host-` yang hanya jalan lewat HTTPS, sedangkan toko membuka aplikasi lewat http di jaringan lokal | Sekitar 30 baris kode sendiri di `src/middleware/csrf.ts`, diuji di auth.test.ts (TC-NFR-05b); bila nanti dipindah ke HTTPS, paket `csrf-csrf` dapat menggantikannya |

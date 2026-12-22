@@ -84,10 +84,12 @@ Dokumen ini adalah sumber untuk bagian **deskripsi pengujian** di laporan (artef
 |---|---|---|---|---|
 | TC-AUTH-01 | FR-AUTH-01 | Login `admin` dengan password benar | Masuk, diarahkan ke Dashboard | |
 | TC-AUTH-02 | FR-AUTH-02 | Login `admin` dengan password salah; lalu username yang tidak ada | Pesan umum yang sama di kedua kasus; password dikosongkan; tidak ada petunjuk mana yang salah | |
-| TC-AUTH-03 | FR-AUTH-03, BR-15 | Login `kasir1`, buka `/pengguna` dan `/pembelian` lewat alamat langsung | Halaman 403 | |
+| TC-AUTH-03 | FR-AUTH-03, BR-15 | Login `kasir1`, buka `/pengguna` dan `/pembelian` lewat alamat langsung, juga dengan huruf besar (`/Pengguna`) | Halaman 403 | |
 | TC-AUTH-04 | FR-AUTH-03 | Tanpa login, buka `/barang` | Diarahkan ke login | |
 | TC-AUTH-05 | FR-AUTH-04 | Klik Keluar, lalu tekan tombol Kembali di browser | Sesi berakhir; halaman terproteksi tidak tampil | |
 | TC-AUTH-06 | FR-AUTH-05 | Admin menambah pengguna, mereset password, menonaktifkan; pengguna nonaktif mencoba login | Perubahan tersimpan; login pengguna nonaktif ditolak | |
+| TC-AUTH-07 | FR-AUTH-02, `05` §9 | Gagal login 5 kali dalam semenit dari satu perangkat, lalu coba lagi; login yang berhasil tidak dihitung | Percobaan ke-6 ditolak dengan pesan "Terlalu banyak percobaan. Coba lagi dalam 1 menit." | |
+| TC-AUTH-08 | FR-AUTH-03, FR-AUTH-05 | Kasir sedang masuk; Admin menonaktifkan akun itu; Kasir membuka halaman lain | Kasir diarahkan ke login tanpa menunggu sesi berakhir | |
 
 **Inventory (INV)**
 
@@ -169,7 +171,7 @@ Dokumen ini adalah sumber untuk bagian **deskripsi pengujian** di laporan (artef
 | TC-NFR-02 | NFR-PERF-02, 03 | Cari barang di Kasir pada 1.000 barang; simpan transaksi 10 item | Hasil cari ≤ 1 detik; simpan ≤ 2 detik | |
 | TC-NFR-03 | NFR-INT-01 | Buka semua halaman di lebar 360, 768, 1366, 1920 px | Tidak ada gulir ke samping pada halaman; tabel bergulir dalam wadahnya; semua aksi terjangkau | |
 | TC-NFR-04 | NFR-INT-02, 03 | Periksa kontras teks dan batas di kedua tema (alat pemeriksa kontras, atau `tokens.css` + tangkapan layar) | Teks ≥ 4,5:1; status memakai ikon dan teks | |
-| TC-NFR-05 | NFR-SEC-01, 02, 03 | (a) Lihat kolom password di database. (b) Kirim form tanpa token CSRF. (c) Isi nama barang dengan `<script>alert(1)</script>` dan `' OR 1=1 --`. (d) Panggil rute Admin sebagai Kasir | (a) Hash, bukan teks biasa. (b) Ditolak (419). (c) Tampil sebagai teks, tidak dieksekusi; tidak ada galat SQL. (d) 403 | |
+| TC-NFR-05 | NFR-SEC-01, 02, 03 | (a) Lihat kolom password di database. (b) Kirim form tanpa token CSRF. (c) Isi nama barang dengan `<script>alert(1)</script>` dan `' OR 1=1 --`. (d) Panggil rute Admin sebagai Kasir | (a) Hash, bukan teks biasa. (b) Ditolak (403) dengan halaman "Permintaan tidak dapat diproses". (c) Tampil sebagai teks, tidak dieksekusi; tidak ada galat SQL. (d) 403 | |
 | TC-NFR-06 | NFR-QUAL-01, 04 | Tiga orang non-tim menjual satu barang tanpa petunjuk; catat waktu dan jumlah interaksi | Setiap orang ≤ 3 menit; transaksi satu barang oleh pengguna terlatih ≤ 6 interaksi | |
 | TC-NFR-07 | NFR-INT-04, 05 | Jalankan transaksi hanya dengan keyboard; periksa format uang, tanggal, rata angka | Bisa diselesaikan tanpa mouse, fokus terlihat; `Rp 1.250.000`, `30 Des 2026`, angka rata kanan | |
 | TC-NFR-08 | NFR-QUAL-03, BR-01 | `kasir1` dan `kasir2` menjual barang yang sama (stok 1) hampir bersamaan | Satu transaksi berhasil; yang lain ditolak dengan pesan stok; stok tidak negatif | |

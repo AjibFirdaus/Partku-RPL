@@ -6,17 +6,27 @@ import express, { type Response } from "express";
 import helmet from "helmet";
 import nunjucks from "nunjucks";
 import { env } from "./config/env.js";
+import { halamanUtama } from "./config/menu.js";
 import { BADGES } from "./lib/badges.js";
 import { angka, rupiah, tanggal, tanggalJam } from "./lib/format.js";
 import { icon } from "./lib/icons.js";
 import { prisma } from "./lib/prisma.js";
-import { devUser } from "./middleware/dev-user.js";
+import { batasiPerPeran, muatPengguna, penggunaDari, wajibLogin } from "./middleware/auth.js";
+import { csrf } from "./middleware/csrf.js";
 import { penangananGalat, tidakDitemukan } from "./middleware/errors.js";
+import { sesi } from "./middleware/session.js";
 import { shellLocals } from "./middleware/shell.js";
+import { buatAuthRoutes } from "./modules/auth/auth.routes.js";
 import { devRoutes } from "./modules/dev/dev.routes.js";
 import { dashboardRoutes } from "./modules/reports/dashboard.routes.js";
+import { kasirRoutes } from "./modules/sales/kasir.routes.js";
 
-export function createApp() {
+export interface OpsiApp {
+  /** Percobaan login gagal per IP per menit. Bawaan 5 (05 §9). */
+  batasLogin?: number;
+}
+
+export function createApp({ batasLogin = 5 }: OpsiApp = {}) {
   const app = express();
   app.disable("x-powered-by");
 
@@ -64,14 +74,8 @@ export function createApp() {
       maxAge: env.NODE_ENV === "production" ? "7d" : 0,
     }),
   );
-  app.use(express.urlencoded({ extended: false }));
 
-  // TODO (KTA-04): ganti devUser dengan sesi login, requireLogin, dan requireRole.
-  app.use(devUser);
-  app.use(shellLocals);
-
-  app.get("/", (_req, res) => res.redirect("/dashboard"));
-
+  // Terbuka tanpa login dan tanpa sesi: tidak membuat cookie.
   app.get("/health", async (_req, res) => {
     try {
       await prisma.$queryRaw`SELECT 1`;
@@ -81,7 +85,26 @@ export function createApp() {
     }
   });
 
+  app.use(express.urlencoded({ extended: false }));
+  app.use(sesi());
+  app.use(muatPengguna);
+  app.use(shellLocals);
+
+  app.get("/", (_req, res) => {
+    const pengguna = penggunaDari(res);
+    res.redirect(pengguna ? halamanUtama(pengguna.role) : "/login");
+  });
+
+  // Login dan logout (FR-AUTH-01..04): dibuka untuk tamu, CSRF dipasang per rute.
+  app.use(buatAuthRoutes({ batasLogin }));
+
+  // Semua rute di bawah ini wajib login, dilindungi CSRF, dan dibatasi menurut peran (FR-AUTH-03).
+  app.use(wajibLogin);
+  app.use(csrf);
+  app.use(batasiPerPeran);
+
   app.use(dashboardRoutes);
+  app.use(kasirRoutes);
   if (env.NODE_ENV !== "production") app.use(devRoutes);
 
   app.use(tidakDitemukan);

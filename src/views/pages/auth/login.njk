@@ -1,0 +1,38 @@
+{% extends "layouts/auth.njk" %}
+{% from "components/macros.njk" import alert %}
+
+{% block head %}<script src="/js/login.js" defer></script>{% endblock %}
+
+{# P01 Login (08-page-specs.md): username, password dengan tombol tampilkan, satu tombol utama Masuk. #}
+{% block content %}
+<h1>Masuk</h1>
+<form method="post" action="/login" id="form-login" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+
+  <div class="field">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" value="{{ username }}" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus>
+  </div>
+
+  <div class="field">
+    <label for="password">Password</label>
+    <div class="input-group">
+      <input id="password" name="password" type="password" autocomplete="current-password">
+      <button type="button" class="btn btn-secondary" id="lihat-password" aria-controls="password" aria-pressed="false">
+        <span data-ikon="lihat">{{ icon('eye') }}</span>
+        <span data-ikon="sembunyi" hidden>{{ icon('eye-off') }}</span>
+        <span data-label>Tampilkan</span>
+      </button>
+    </div>
+  </div>
+
+  {% if galat %}
+  <div class="auth-pesan">{{ alert('bad', galat) }}</div>
+  {% endif %}
+
+  <button type="submit" class="btn btn-primary btn-lg btn-block" id="tombol-masuk">
+    <span class="spinner" hidden>{{ icon('loader-circle') }}</span>
+    <span data-label>Masuk</span>
+  </button>
+</form>
+{% endblock %}

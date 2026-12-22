@@ -1,4 +1,4 @@
-// Drawer menu samping di layar sempit dan tombol muat ulang di halaman galat.
+// Drawer menu samping di layar sempit, menu pengguna, dan tombol muat ulang di halaman galat.
 (function () {
   'use strict';
   var sidebar = document.getElementById('sidebar');
@@ -27,6 +27,20 @@
     });
     sidebar.addEventListener('click', function (e) {
       if (e.target.closest('a')) tutup(false);
+    });
+  }
+
+  // Menu pengguna (<details>): tutup saat klik di luar atau tekan Escape.
+  var menuPengguna = document.querySelector('.user-menu');
+  if (menuPengguna) {
+    document.addEventListener('click', function (e) {
+      if (menuPengguna.open && !menuPengguna.contains(e.target)) menuPengguna.open = false;
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menuPengguna.open) {
+        menuPengguna.open = false;
+        menuPengguna.querySelector('summary').focus();
+      }
     });
   }
 

@@ -123,7 +123,7 @@ Frontend dan backend **tidak dipisah**: satu proyek, satu bahasa (TypeScript), s
 | Basis data | **PostgreSQL** (server lokal atau Docker Compose) | Keputusan Ketua; penulis bersamaan ditangani per baris sehingga dua kasir tidak saling antre | SQLite (usulan awal, ditinggalkan) |
 | Validasi | zod | Skema validasi yang diketik | |
 | Autentikasi | `express-session` (penyimpanan memori cukup untuk demo, catat batasannya di laporan), hash `bcryptjs` atau `argon2` | Sesuai NFR-SEC | |
-| Keamanan tambahan | `helmet`, `express-rate-limit` untuk login, paket CSRF yang masih dipelihara (`csurf` sudah ditinggalkan) | NFR-SEC-03 | |
+| Keamanan tambahan | `helmet`, `express-rate-limit` untuk login, token CSRF sinkron di sesi tanpa paket tambahan (ADR-011; `csurf` sudah ditinggalkan) | NFR-SEC-03 | |
 | Ikon | Lucide (satu set) | Konsisten, gratis | Tabler Icons |
 | Font | Atkinson Hyperlegible Next dan Mono, disimpan lokal | Dirancang agar huruf dan angka mudah dibedakan | Fallback `system-ui` |
 | Pengujian | Vitest (unit service) + Supertest (rute), uji manual berbasis TC | Selaras `09-test-plan.md` | Jest |
