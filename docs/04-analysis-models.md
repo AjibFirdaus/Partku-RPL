@@ -130,9 +130,9 @@ Format mengikuti deskripsi use case pada Materi 6 (aktor, prasyarat, alur utama,
 |---|---|
 | Aktor | Admin |
 | Prasyarat | Admin sudah login; minimal satu kategori ada |
-| Alur utama | 1. Admin membuka Barang, menekan Tambah barang. 2. Sistem menampilkan form. 3. Admin mengisi data, menekan Simpan. 4. Sistem memvalidasi, menyimpan barang, mencatat mutasi stok awal bila stok awal > 0. 5. Sistem menampilkan daftar barang dengan pesan sukses. |
-| Alur alternatif | 4a. Data tidak valid (SKU kembar, angka salah): sistem menampilkan pesan di samping kolom yang salah, data tetap terisi. Ubah: sama, tetapi kolom stok tidak ada. Nonaktifkan: sistem meminta konfirmasi (FR-UI-02), lalu menyembunyikan barang dari Kasir dan PO baru. |
-| Pascakondisi | Data barang tersimpan; mutasi tercatat bila ada stok awal |
+| Alur utama | 1. Admin membuka Barang, menekan Tambah barang. 2. Sistem menampilkan form. 3. Admin mengisi data dan boleh mengunggah satu gambar barang (JPG/PNG/WebP, maksimal 2 MB). 4. Admin menekan Simpan. 5. Sistem memvalidasi data dan isi berkas, menyimpan barang beserta path gambar, mencatat mutasi stok awal bila stok awal > 0. 6. Sistem menampilkan daftar barang dengan pesan sukses. |
+| Alur alternatif | 4a. Data tidak valid (SKU kembar, angka salah, berkas gambar bukan JPG/PNG/WebP atau > 2 MB): sistem menampilkan pesan di samping kolom yang salah, data tetap terisi. Ubah: sama, tetapi kolom stok tidak ada dan Admin dapat mempertahankan, mengganti, atau menghapus gambar lama. Nonaktifkan: sistem meminta konfirmasi (FR-UI-02), lalu menyembunyikan barang dari Kasir dan PO baru. |
+| Pascakondisi | Data barang tersimpan (termasuk path gambar atau kosong); mutasi tercatat bila ada stok awal; berkas gambar baru tersimpan di `public/uploads/products/` dan berkas lama dihapus bila diganti/dihapus |
 | Aturan | FR-INV-02..05, BR-05, BR-06, BR-10, BR-12 |
 
 ### UC-06 Sesuaikan stok

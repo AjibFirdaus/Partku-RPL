@@ -1,0 +1,50 @@
+{% extends "layouts/base.njk" %}
+{% from "components/macros.njk" import alert, badge %}
+
+{% block head %}<script src="/js/nota.js" defer></script>{% endblock %}
+
+{# P14 Detail transaksi dan nota (08-page-specs.md). Semua yang bukan nota memakai .no-print. Isi nota berasal dari
+   snapshot transaksi (BR-04), bukan data barang saat ini. #}
+{% block content %}
+<div class="page-header no-print">
+  <h1>Transaksi</h1>
+  <div class="cluster">
+    <button type="button" class="btn btn-primary" data-cetak>{{ icon('printer') }}Cetak nota</button>
+    <a class="btn btn-secondary" href="/kasir">Transaksi baru</a>
+    <a class="btn btn-secondary" href="/penjualan">Kembali</a>
+  </div>
+</div>
+
+{% if sale.status == 'void' %}
+<div class="no-print nota-peringatan">
+  {{ alert('bad', 'Transaksi dibatalkan oleh ' ~ (sale.pembatal.nama if sale.pembatal else 'Admin') ~ ' pada ' ~ (sale.voidPada | tanggalJam) ~ '. Alasan: ' ~ sale.alasanVoid ~ '.') }}
+</div>
+{% endif %}
+
+<article class="nota"{% if cetakOtomatis %} data-cetak-otomatis{% endif %} aria-label="Nota {{ sale.nomor }}">
+  <header class="nota-kepala">
+    <strong>{{ namaToko }}</strong>
+    {% if alamatToko %}<div>{{ alamatToko }}</div>{% endif %}
+  </header>
+  <div class="nota-garis"></div>
+  <div class="nota-baris"><span>{{ sale.nomor }}</span><span>{{ sale.tanggal | tanggalJam }}</span></div>
+  <div>Kasir: {{ sale.kasir.nama }}</div>
+  <div class="nota-garis"></div>
+  {% for i in sale.items %}
+  <div class="nota-item">
+    <div>{{ i.namaSnapshot }}</div>
+    <div class="nota-baris"><span>{{ i.qty | angka }} x {{ i.hargaJual | angka }}</span><span>{{ i.subtotal | angka }}</span></div>
+    {% if i.garansiBulanSnapshot > 0 %}<div>Garansi {{ i.garansiBulanSnapshot }} bulan</div>{% endif %}
+  </div>
+  {% endfor %}
+  <div class="nota-garis"></div>
+  <div class="nota-baris"><span>Total</span><span>{{ sale.total | angka }}</span></div>
+  <div class="nota-baris"><span>Tunai</span><span>{{ sale.bayar | angka }}</span></div>
+  <div class="nota-baris"><span>Kembali</span><span>{{ sale.kembalian | angka }}</span></div>
+  <div class="nota-garis"></div>
+  <footer class="nota-kaki">
+    <div>Simpan nota ini sebagai bukti</div>
+    <div>pembelian dan klaim garansi.</div>
+  </footer>
+</article>
+{% endblock %}

@@ -28,34 +28,48 @@ Dasar: putih. Satu warna aksen, skala netral, tiga warna status. Total sedikit, 
 
 | Token | Terang | Gelap | Dipakai untuk |
 |---|---|---|---|
-| `--bg` | `#FFFFFF` | `#111823` | Latar halaman |
-| `--surface` | `#F4F5F7` | `#18212E` | Menu samping, header tabel, panel |
-| `--surface-2` | `#EBEEF2` | `#1F2A3A` | Hover, badge netral |
-| `--border` | `#D8DDE4` | `#2A3647` | Garis pemisah dekoratif |
-| `--border-strong` | `#6B7684` | `#7E8A9B` | Batas kolom isian dan tombol |
+| `--bg-canvas` (alias `--bg`) | `#FFFFFF` | `#000000` | Latar halaman |
+| `--bg-table-header` (alias `--surface`) | `#F4F5F7` | `#0A0A0A` | Menu samping, header tabel, panel |
+| `--bg-row-hover` (alias `--surface-2`) | `#EBEEF2` | `#0F0F0F` | Hover baris |
+| `--border-row` (alias `--border`) | `#D8DDE4` | `#1A1A1A` | Garis pemisah baris/tabel |
+| `--border-strong` | `#6B7684` | `#262626` | Batas kolom isian dan tombol |
 | `--text` | `#18212B` | `#E8EDF4` | Teks utama |
 | `--text-muted` | `#505B68` | `#A3AFBF` | Teks pendukung |
 | `--accent` | `#1E4FA8` | `#8DB4F5` | Tombol utama, tautan, fokus |
 | `--accent-hover` | `#173F86` | `#A9C6F8` | Hover aksen |
 | `--on-accent` | `#FFFFFF` | `#0B1424` | Teks di atas aksen |
-| `--success` / `--success-bg` | `#17703A` / `#E4F3E9` | `#63D08D` / `#12301F` | Aman, Diterima, Selesai |
-| `--warning` / `--warning-bg` | `#8A5200` / `#FCEFD6` | `#F2B964` / `#3A2A0E` | Menipis |
-| `--danger` / `--danger-bg` | `#B42318` / `#FCE6E3` | `#FF9087` / `#3D1714` | Habis, Void, galat, tombol hapus |
+| `--success` / `--success-bg` | `#17703A` / `#E4F3E9` | `#4ADE80` / `#071A0E` | Aman, Diterima, Selesai |
+| `--warning` / `--warning-bg` | `#8A5200` / `#FCEFD6` | `#FBBF24` / `#1C1202` | Menipis |
+| `--danger` / `--danger-bg` | `#B42318` / `#FCE6E3` | `#F87171` / `#1C0808` | Habis, Void, galat, tombol hapus |
+
+**Token badge mode Gelap** (border 1px; mode Terang memakai border transparan dan warna lama):
+
+| Jenis | `--badge-*-bg` | `--badge-*-border` | `--badge-*-fg` |
+|---|---|---|---|
+| Success | `#071A0E` | `#0F3D20` | `#4ADE80` |
+| Warning | `#1C1202` | `#422B04` | `#FBBF24` |
+| Danger | `#1C0808` | `#421414` | `#F87171` |
+| Draft | `#1F1F1F` | `#474747` | `#E5E5E5` |
+| Ordered | `#141414` | `#2E2E2E` | `#6EA8FE` |
+| Canceled | `#141414` | `#292929` | `#9E9E9E` |
+| Inactive | `#0D0D0D` | `#242424` | `#858585` |
+
+Token semantic (`--success`, `--success-bg`, `--success-border`, dan seterusnya) tetap menjadi alias agar komponen tidak perlu tahu nama badge.
 
 **Rasio kontras yang sudah dihitung** (WCAG, minimal 4,5:1 untuk teks, 3:1 untuk batas dan fokus):
 
 | Pasangan | Terang | Gelap |
 |---|---|---|
-| `--text` di `--bg` | 16,3:1 | 15,1:1 |
-| `--text-muted` di `--surface-2` (terburuk) | 5,9:1 | 6,5:1 |
-| `--accent` di `--bg` (tautan) | 7,7:1 | 8,5:1 |
+| `--text` di `--bg-canvas` | 16,3:1 | 17,9:1 |
+| `--text-muted` di `--bg-row-hover` (terburuk) | 5,9:1 | 8,6:1 |
+| `--accent` di `--bg-canvas` (tautan) | 7,7:1 | 10,0:1 |
 | `--on-accent` di `--accent` (tombol utama) | 7,7:1 | 8,8:1 |
-| Status di latar tint-nya (terburuk) | 5,4:1 | 7,2:1 |
-| `--border-strong` di `--bg` | 4,6:1 | 5,1:1 |
+| Status di latar tint-nya (terburuk) | 5,4:1 | 5,3:1 |
+| `--border-strong` di `--bg-canvas` | 4,6:1 | 1,4:1 (revisi tim; cincin fokus memakai `--focus`) |
 
 Aturan: **tidak ada heksadesimal di luar `tokens.css`**. Butuh warna baru? Tambah token di sana untuk kedua tema, hitung kontrasnya, baru pakai.
 
-Ganti ke hitam netral? Ubah empat nilai di dua blok gelap (`--bg`, `--surface`, `--surface-2`, `--border`). Sisanya tetap.
+Revisi 24 Des 2026: tema **Gelap** memakai kanvas hitam netral dan token badge berborder dari tim. Tema **Terang** dipertahankan; nilainya hanya diberi nama kanonik dan alias, bukan diubah desainnya. Kedua blok gelap (`@media (prefers-color-scheme: dark)` dan `:root[data-theme="dark"]`) harus selalu sama.
 
 ---
 
@@ -177,15 +191,15 @@ Gaya dasar sudah ada di `tokens.css`. Spesifikasi di bawah dipakai Alzeta untuk 
 | Stok | Aman | Aman | `badge-ok` | `check` |
 | Stok | Menipis | Menipis | `badge-warn` | `triangle-alert` |
 | Stok | Habis | Habis | `badge-bad` | `circle-x` |
-| PO | Draft | Draft | `badge-neutral` | `pencil` |
-| PO | Dipesan | Dipesan | `badge-info` | `clock` |
+| PO | Draft | Draft | `badge-draft` | `pencil` |
+| PO | Dipesan | Dipesan | `badge-ordered` | `clock` |
 | PO | Diterima | Diterima | `badge-ok` | `package-check` |
-| PO | Dibatalkan | Dibatalkan | `badge-neutral` | `ban` |
+| PO | Dibatalkan | Dibatalkan | `badge-canceled` | `ban` |
 | Transaksi | Selesai | Selesai | `badge-ok` | `check` |
 | Transaksi | Void | Void | `badge-bad` | `ban` |
-| Barang / supplier | Nonaktif | Nonaktif | `badge-neutral` | `eye-off` |
+| Barang / supplier | Nonaktif | Nonaktif | `badge-inactive` | `eye-off` |
 
-Peta ini sama dengan aturan bisnis BR-02 dan BR-07. Mengubah salah satunya berarti mengubah keduanya.
+Peta ini sama dengan aturan bisnis BR-02 dan BR-07 dan dengan `src/lib/badges.ts`. Mengubah salah satunya berarti mengubah keduanya. Semua badge memakai border 1px; token border gelap di atas, sedangkan terang transparan.
 
 ---
 
@@ -225,8 +239,10 @@ document.getElementById('theme-toggle').addEventListener('click', function () {
 **Aturan mode gelap**
 
 - Jangan membalik warna otomatis. Setiap token punya nilai gelap yang dipilih dan dihitung kontrasnya.
-- Warna status di mode gelap lebih terang agar terbaca di latar gelap.
-- Gambar, logo, dan nota cetak tidak ikut gelap: nota selalu putih di atas kertas (`@media print`).
+- Warna status di mode gelap lebih terang agar terbaca di latar gelap; badge memakai pasangan bg/border/fg di atas.
+- Tema Terang adalah acuan yang sudah aman; revisi 24 Des hanya mengubah token tema Gelap.
+- Gambar barang adalah konten produk (bukan hiasan): tampil dengan rasio 1:1, `object-fit: cover` di thumbnail dan `contain` di detail; tanpa gambar memakai ikon `image-off`, bukan ilustrasi.
+- Logo dan nota cetak tidak ikut gelap: nota selalu putih di atas kertas (`@media print`).
 - Uji **setiap halaman** di kedua tema sebelum dianggap selesai (checklist `07` §10).
 
 ---

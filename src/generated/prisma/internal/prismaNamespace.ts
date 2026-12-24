@@ -1244,6 +1244,7 @@ export const ProductScalarFieldEnum = {
   stok: 'stok',
   stokMinimum: 'stokMinimum',
   aktif: 'aktif',
+  gambar: 'gambar',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

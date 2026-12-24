@@ -50,6 +50,13 @@
     setTimeout(function () { toast.remove(); }, 4000);
   }
 
+  // Formulir filter yang langsung dikirim saat pilihan atau tanggal berubah.
+  document.querySelectorAll('form[data-kirim-otomatis]').forEach(function (f) {
+    f.addEventListener('change', function (e) {
+      if (e.target.tagName === 'SELECT' || e.target.type === 'date') f.requestSubmit();
+    });
+  });
+
   var muatUlang = document.querySelector('[data-reload]');
   if (muatUlang) muatUlang.addEventListener('click', function () { location.reload(); });
 })();

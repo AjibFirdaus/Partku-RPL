@@ -109,6 +109,7 @@ Dokumen ini adalah sumber untuk bagian **deskripsi pengujian** di laporan (artef
 | TC-INV-12 | FR-INV-08, BR-10 | Buka detail FAN-12-008 setelah ada penjualan, penyesuaian, dan penerimaan PO | Tabel mutasi terbaru di atas; kolom waktu, jenis, perubahan (bertanda + atau −), stok sebelum dan sesudah, referensi tertaut, pelaku; keadaan kosong tampil untuk barang tanpa mutasi | |
 | TC-INV-13 | FR-INV-09, BR-01 | Admin membuka penyesuaian stok (stok sistem 24); sebelum disimpan stok turun menjadi 20 karena penjualan; Admin menyimpan hasil hitung 22 | Ditolak dengan pesan "Stok barang berubah menjadi 20 sejak halaman dibuka..."; stok tetap 20; tidak ada mutasi baru | |
 | TC-INV-14 | FR-AUTH-03, NFR-SEC-02 | Login `kasir1` (harga beli barang 123.456): buka daftar dan detail barang; coba alamat tambah, ubah, kategori, dan kirim form perubahan langsung | Harga beli tidak ada di halaman maupun kolom tabel; tidak ada tombol Tambah, Ubah, Sesuaikan, Nonaktifkan; semua alamat perubahan 403 dan data tidak berubah | |
+| TC-INV-15 | FR-INV-02, FR-INV-03, FR-INV-04 | Tambah barang dengan gambar JPG; ganti dengan PNG; simpan tanpa berkas; centang hapus gambar; unggah berkas palsu > 2 MB; kirim multipart tanpa CSRF | Berkas tersimpan di `public/uploads/products/` dan tampil di P03/P04/P05 serta pencarian dan keranjang Kasir; gambar lama terhapus saat diganti/dihapus, dipertahankan bila tidak diubah; berkas tidak valid/terlalu besar ditolak 400 dengan pesan di kolom gambar; tanpa CSRF 403; tidak ada berkas tertinggal saat gagal | Lulus (otomatis) |
 
 **Purchasing (PUR)**
 
@@ -145,6 +146,9 @@ Dokumen ini adalah sumber untuk bagian **deskripsi pengujian** di laporan (artef
 | TC-SAL-15 | FR-SAL-02 | Cari dan tambah CLR-TW-006 (stok 0) | Tampil Habis; tombol Tambah nonaktif | |
 | TC-SAL-16 | FR-SAL-06 | Klik Simpan dua kali cepat; kirim ulang form lewat tombol refresh | Hanya satu transaksi tersimpan; stok berkurang sekali | |
 | TC-SAL-17 | FR-SAL-08, BR-04 | Jual CPU-R5-001 × 1 dan KBL-SA-011 × 1; buka nota; ubah garansi CPU-R5-001 menjadi 24; buka nota lama | Nota menampilkan "Garansi 36 bulan" untuk processor dan tidak ada baris garansi untuk kabel; nota lama tetap 36 bulan setelah garansi barang diubah | |
+| TC-SAL-18 | FR-SAL-06, FR-SAL-02, 08 P12 | Simpan transaksi saat stok berubah (barang berstok 3 dibeli 4), saat barang dinonaktifkan, dan saat bayar kurang | Tidak ada transaksi tersimpan; pesan menyebut barangnya dan cara memperbaiki (contoh: "Transaksi belum tersimpan. Stok Thermal paste 4 g tinggal 3. Ubah jumlahnya."); keranjang, jumlah bayar, dan token kirim tetap; Simpan terkunci sampai diperbaiki | |
+| TC-SAL-19 | FR-SAL-01, NFR-QUAL-04, NFR-INT-05 | Ketik SKU lalu Enter segera; panah atas dan bawah memindah sorotan; Enter menambah; Ctrl + Enter dengan bayar kurang dan bayar cukup | Barang pertama masuk keranjang tanpa menunggu hasil; fokus kembali ke kolom cari; Ctrl + Enter hanya menyimpan bila bayar cukup | |
+| TC-SAL-20 | FR-SAL-01, NFR-SEC-02 | Buka `/kasir/cari?q=fan` sebagai Kasir dan periksa seluruh isi JSON | Hanya barang aktif; tidak ada harga beli; stok dan status stok ada | |
 
 **Dashboard dan laporan (REP)**
 
@@ -164,6 +168,7 @@ Dokumen ini adalah sumber untuk bagian **deskripsi pengujian** di laporan (artef
 | TC-UI-02 | FR-UI-01 | Hapus pilihan tersimpan; ubah pengaturan tema sistem operasi | Tema mengikuti perangkat | |
 | TC-UI-03 | FR-UI-02 | Coba nonaktifkan barang, batalkan PO, void, penyesuaian stok | Semua meminta konfirmasi; fokus awal di Batal; Batal tidak mengubah data | |
 | TC-UI-04 | FR-UI-03 | Untuk tiap halaman di `07` §8: paksa kondisi memuat (jaringan lambat), kosong, galat | Keadaan yang wajib tampil sesuai spesifikasi, dengan teks yang menjelaskan langkah berikutnya | |
+| TC-UI-05 | FR-UI-01, NFR-INT-03 | Periksa tema Gelap di `/dev/komponen` dan halaman P03/P04/P05/P12: kanvas `#000000`, header tabel `#0A0A0A`, hover `#0F0F0F`, border baris `#1A1A1A`, border kuat `#262626`, dan badge berborder sesuai palet tim | Warna dan badge gelap sesuai palet; tema Terang tidak berubah; teks tetap terbaca dan badge memakai ikon + teks | |
 
 ### 6.2 Nonfungsional
 

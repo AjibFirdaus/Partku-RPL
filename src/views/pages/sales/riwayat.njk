@@ -1,0 +1,70 @@
+{% extends "layouts/base.njk" %}
+{% from "components/macros.njk" import badge, kode, paginasi %}
+
+{# P13 Riwayat penjualan: filter tanggal (bawaan hari ini). Admin melihat semua dan bisa menyaring kasir dan status;
+   Kasir hanya transaksinya sendiri (BR-15). Transaksi Void tidak dihitung di total (BR-09). #}
+{% block content %}
+<div class="page-header">
+  <h1>Penjualan</h1>
+</div>
+
+<form class="toolbar" method="get" action="/penjualan" data-kirim-otomatis>
+  <div class="field toolbar-field">
+    <label for="f-tanggal">Tanggal</label>
+    <input id="f-tanggal" type="date" name="tanggal" value="{{ filter.tanggal }}">
+  </div>
+  {% if admin %}
+  <div class="field toolbar-field">
+    <label for="f-kasir">Kasir</label>
+    <select id="f-kasir" name="kasir">
+      <option value="">Semua kasir</option>
+      {% for k in kasir %}<option value="{{ k.id }}"{% if filter.kasir == k.id %} selected{% endif %}>{{ k.nama }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field toolbar-field">
+    <label for="f-status">Status</label>
+    <select id="f-status" name="status">
+      <option value="">Semua status</option>
+      <option value="selesai"{% if filter.status == 'selesai' %} selected{% endif %}>Selesai</option>
+      <option value="void"{% if filter.status == 'void' %} selected{% endif %}>Void</option>
+    </select>
+  </div>
+  {% endif %}
+  <button type="submit" class="btn btn-secondary">Cari</button>
+</form>
+
+{% if penjualan.length == 0 %}
+<div class="empty-state"><p>Belum ada transaksi pada tanggal ini.</p></div>
+{% else %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">Nomor</th>
+        <th scope="col">Waktu</th>
+        {% if admin %}<th scope="col">Kasir</th>{% endif %}
+        <th scope="col" class="num">Jumlah item</th>
+        <th scope="col" class="num">Total</th>
+        <th scope="col">Status</th>
+        <th scope="col"><span class="sr-only">Aksi</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in penjualan %}
+      <tr>
+        <td>{{ kode(s.nomor) }}</td>
+        <td>{{ s.tanggal | tanggalJam }}</td>
+        {% if admin %}<td>{{ s.kasir.nama }}</td>{% endif %}
+        <td class="num">{{ s._count.items | angka }}</td>
+        <td class="num">{{ s.total | rupiah }}</td>
+        <td>{{ badge('transaksi', s.status) }}</td>
+        <td class="aksi"><a href="/penjualan/{{ s.id }}" aria-label="Buka transaksi {{ s.nomor }}">Buka</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ paginasi(info, urlSebelumnya, urlBerikutnya) }}
+{% endif %}
+<p class="total-riwayat">Total transaksi Selesai: <strong>{{ totalSelesai | rupiah }}</strong></p>
+{% endblock %}

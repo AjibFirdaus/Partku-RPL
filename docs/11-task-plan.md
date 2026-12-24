@@ -44,7 +44,7 @@
 | ID | Tugas | Kriteria selesai | Batas |
 |---|---|---|---|
 | KTA-04 | Autentikasi: login, logout, sesi, `requireRole`, pembatas login | FR-AUTH-01..04, TC-AUTH-01..05 lulus | 21 Des |
-| KTA-05 | Kategori dan barang: CRUD, nonaktif, daftar, pencarian, status stok | FR-INV-01..07, SKU dinormalisasi huruf besar, TC-INV-01..08 dan 11 lulus | 23 Des |
+| KTA-05 | Kategori dan barang: CRUD, nonaktif, daftar, pencarian, status stok, gambar barang opsional | FR-INV-01..07, SKU dinormalisasi huruf besar, TC-INV-01..08, 11, dan 15 lulus | 23 Des |
 | KTA-06 | `StockService` dengan unit test, detail barang dan mutasi, penyesuaian stok | FR-INV-08, 09, update bersyarat atomik, unit test `StockService` lulus | 24 Des |
 | KTA-07 | `SaleService`: checkout atomik, snapshot (nama, harga, garansi), nomor dokumen, token kirim ganda | FR-SAL-02, 04..07, unit test `SaleService` lulus, TC-SAL-01..10, 16, 17 | 25 Des |
 | KTA-08 | Halaman Kasir (pencarian langsung, keranjang, bayar) dan nota cetak | FR-SAL-01, 03, 08, sesuai `08` P12 dan P14, TC-SAL-11 | 25 Des |
@@ -73,6 +73,7 @@
 | ID | Tugas | Catatan |
 |---|---|---|
 | KTA-18 | Daily check, kelola board, change log, decision log | Setiap hari; `10` §2 dan §7 |
+| KTA-19 | Revisi token tema Gelap dan gambar barang (di luar rencana awal) | Selesai 24 Des: palet gelap tim, token badge, unggah gambar lokal 2 MB, tampil di P03/P04/P05/P12, TC-INV-15 lulus, dokumentasi `03`–`10` dan README diperbarui |
 
 ---
 

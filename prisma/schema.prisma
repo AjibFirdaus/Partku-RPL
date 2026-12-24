@@ -58,6 +58,7 @@ model Product {
   stok         Int      @default(0) // hanya ditulis StockService; CHECK (stok >= 0) di migrasi
   stokMinimum  Int      @default(0)
   aktif        Boolean  @default(true)
+  gambar       String? // path relatif di public/uploads/products, contoh /uploads/products/<uuid>.jpg
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

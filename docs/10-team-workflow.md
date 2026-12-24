@@ -70,6 +70,8 @@ Ketua membangun website, dan website itu adalah kebenaran produk. Dokumen analis
 | 20 Des 2026 | Kerangka repo dibuat; PO mendapat kolom `dibatalkanOleh` dan `dibatalkanPada` (P11 menampilkan siapa yang membatalkan); versi Prisma dipin 7.10.1 | Temuan saat menulis draf `schema.prisma` | `01` §7; `05` §6.1, §6.2 | Ketua | ✔ |
 | 20 Des 2026 | Login selesai (KTA-04): CSRF memakai token di sesi (bukan paket), `SESSION_SECRET` dan `SESSION_TIMEOUT_MENIT` ditambahkan ke konfigurasi, pagar peran per alamat, TC-AUTH-07 dan 08 ditambahkan, TC-NFR-05 (b) diubah dari 419 ke 403 | Keputusan saat implementasi login; 419 bukan kode HTTP standar | `01` §7; `03` §8; `05` §9, ADR-011; `09` TC-AUTH-03, 07, 08, TC-NFR-05 | Ketua | ✔ |
 | 21 Des 2026 | Modul Inventory selesai (KTA-05 dan KTA-06 dikerjakan bersama karena stok awal barang harus lewat `StockService`): P03, P04, P05, P06, P07. Keputusan: kolom Harga beli di daftar hanya untuk Admin; pencarian multi-kata dan `%` `_` sebagai karakter biasa; penyesuaian stok mendeteksi stok yang berubah; spesifikasi maksimal 255 karakter; 20 baris per halaman; TC-INV-13 dan 14 ditambahkan | Temuan saat implementasi dan uji (wildcard LIKE tidak di-escape Prisma) | `08` P03, P04, P07; `09` TC-INV-07, 13, 14; `03` §8 | Ketua | ✔ |
+| 22 Des 2026 | Modul Sales selesai (KTA-07, 08, 09): `SaleService`, `DocumentNumberService`, halaman Kasir (P12), nota (P14), riwayat (P13); token kirim ganda disimpan di memori proses (ADR-012); nota dicetak otomatis sekali setelah simpan; TC-SAL-18 sampai 20 ditambahkan | Implementasi Sales; keputusan cetak otomatis dari catatan KTA-08 | `03` §8; `05` §8, ADR-012; `08` P12, P13, P14; `09` TC-SAL-18..20 | Ketua | ✔ |
+| 24 Des 2026 | Revisi token tema Gelap dari tim (kanvas `#000000`, header `#0A0A0A`, hover `#0F0F0F`, border `#1A1A1A`, border kuat `#262626`, token badge bg/border/fg); tema Terang dipertahankan. Gambar barang: unggah satu berkas lokal JPG/PNG/WebP maks 2 MB ke `public/uploads/products/`, kolom `products.gambar`, migrasi `20261224120000_add_product_image`, tampil di P03/P04/P05/P12, fallback ikon. TC-INV-15 dan TC-UI-05 ditambahkan; `vitest.config.ts` memuat `.env` agar `TEST_DATABASE_URL` terpakai | Permintaan revisi tim; kebutuhan identifikasi barang di daftar, detail, dan Kasir | `03` FR-INV-02..04, §9; `04` UC-04; `05` §5, §6.2, §8, §9, ADR-013; `06` §2, §8, §9; `07` R-21; `08` P03, P04, P05, P12; `09` TC-INV-15, TC-UI-05; `11` KTA-05, KTA-19; `README` | Ketua | ✔ |
 
 ### 2.2 Decision log
 
@@ -77,6 +79,8 @@ Ketua membangun website, dan website itu adalah kebenaran produk. Dokumen analis
 |---|---|---|---|---|
 | 20 Des 2026 | Basis data PostgreSQL | SQLite (usulan awal) | Keputusan Ketua | Ketua |
 | 20 Des 2026 | CSRF dengan token sinkron di sesi (ADR-011) | Paket `csrf-csrf` (double-submit) | Cookie `__Host-` memerlukan HTTPS, toko memakai http lokal | Ketua |
+| 24 Des 2026 | Revisi token khusus tema Gelap; tema Terang tetap | Ubah kedua tema sekaligus | Revisi dari tim; tema Terang sudah aman | Tim |
+| 24 Des 2026 | Gambar barang disimpan sebagai berkas lokal di `public/uploads/products/`, path relatif di `Product.gambar`, validasi isi berkas dan batas 2 MB (ADR-013) | Base64 di basis data; object storage | Satu toko dan satu proses; sederhana, basis data tetap ringan, backup cukup menyertakan folder unggahan | Ketua |
 
 ---
 

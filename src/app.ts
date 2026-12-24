@@ -20,8 +20,9 @@ import { buatAuthRoutes } from "./modules/auth/auth.routes.js";
 import { devRoutes } from "./modules/dev/dev.routes.js";
 import { bacaFlash } from "./middleware/flash.js";
 import { inventoryRoutes } from "./modules/inventory/inventory.routes.js";
+import { unggahGambarBarang } from "./modules/inventory/inventory.upload.js";
 import { dashboardRoutes } from "./modules/reports/dashboard.routes.js";
-import { kasirRoutes } from "./modules/sales/kasir.routes.js";
+import { salesRoutes } from "./modules/sales/sales.routes.js";
 
 export interface OpsiApp {
   /** Percobaan login gagal per IP per menit. Bawaan 5 (05 §9). */
@@ -103,12 +104,14 @@ export function createApp({ batasLogin = 5 }: OpsiApp = {}) {
 
   // Semua rute di bawah ini wajib login, dilindungi CSRF, dan dibatasi menurut peran (FR-AUTH-03).
   app.use(wajibLogin);
+  // Form barang memakai multipart; badan multipart harus diurai sebelum token CSRF di dalamnya diperiksa.
+  app.use(unggahGambarBarang);
   app.use(csrf);
   app.use(batasiPerPeran);
 
   app.use(dashboardRoutes);
   app.use(inventoryRoutes);
-  app.use(kasirRoutes);
+  app.use(salesRoutes);
   if (env.NODE_ENV !== "production") app.use(devRoutes);
 
   app.use(tidakDitemukan);

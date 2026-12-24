@@ -5,8 +5,10 @@ Node.js + TypeScript, Express 5, Nunjucks, Prisma 7, PostgreSQL. Dokumen lengkap
 
 Status: Sprint 1 berjalan. Sudah ada shell layout, tema Terang dan Gelap, font lokal, halaman galat, halaman komponen,
 skema basis data (draf), data seed, **login** (KTA-04), dan **modul Inventory** (KTA-05 dan KTA-06): daftar barang dengan
-pencarian langsung, tambah dan ubah barang, nonaktifkan, detail dengan riwayat mutasi, penyesuaian stok, dan kategori.
-Kasir (penjualan), pembelian, dan laporan menyusul.
+pencarian langsung, tambah dan ubah barang, gambar barang (unggah satu berkas lokal), nonaktifkan, detail dengan riwayat mutasi,
+penyesuaian stok, dan kategori. Tema Gelap memakai revisi token warna dari tim; tema Terang dipertahankan.
+Modul **Sales** (KTA-07 sampai KTA-09): halaman Kasir dengan pencarian langsung dan keranjang, simpan transaksi atomik dengan
+nomor `TRX-YYYYMMDD-NNNN`, nota cetak, dan riwayat penjualan. Void, pembelian, dashboard, laporan, dan pengguna menyusul.
 
 ## Kebutuhan
 
@@ -33,20 +35,14 @@ Kasir (penjualan), pembelian, dan laporan menyusul.
    npm install
    ```
 
-4. **Sekali saja:** buat migrasi awal. Folder `prisma/migrations` belum disertakan karena migrasi harus dibuat dari
-   `schema.prisma` yang sudah final (OKY-05). Buat dulu tanpa menerapkan:
+4. Terapkan migrasi yang sudah disertakan (migrasi awal dan kolom `gambar` barang):
 
    ```bash
-   npx prisma migrate dev --create-only --name init
+   npx prisma migrate deploy
    ```
 
-   Buka `prisma/migrations/<waktu>_init/migration.sql`, tambahkan di baris paling akhir:
-
-   ```sql
-   ALTER TABLE "products" ADD CONSTRAINT "products_stok_nonnegatif" CHECK ("stok" >= 0);
-   ```
-
-   Lalu terapkan dengan `npm run db:migrate` dan commit folder `prisma/migrations`.
+   Folder `public/uploads/` dibuat otomatis saat gambar barang pertama diunggah dan tidak ikut git. Backup basis data perlu
+   menyertakan folder itu bila gambar ingin dipertahankan.
 
 5. Isi data seed, lalu jalankan:
 
@@ -62,15 +58,18 @@ Kasir (penjualan), pembelian, dan laporan menyusul.
 | Alamat | Isi |
 |---|---|
 | `/login` | Masuk (P01). Tamu hanya bisa membuka halaman ini |
-| `/barang` | Daftar barang: cari (SKU, nama, merek, spesifikasi), filter kategori dan status, urut, paginasi. Admin dan Kasir |
-| `/barang/tambah`, `/barang/:id/ubah` | Form barang (Admin) |
-| `/barang/:id` | Detail, riwayat mutasi stok, penyesuaian stok dan nonaktifkan (Admin) |
+| `/barang` | Daftar barang: cari (SKU, nama, merek, spesifikasi), filter kategori dan status, urut, paginasi, thumbnail gambar. Admin dan Kasir |
+| `/barang/tambah`, `/barang/:id/ubah` | Form barang termasuk unggah gambar opsional (Admin) |
+| `/barang/:id` | Detail dengan gambar, riwayat mutasi stok, penyesuaian stok dan nonaktifkan (Admin) |
 | `/kategori` | Kelola kategori (Admin) |
 | `/dashboard` | Halaman awal Admin (masih kerangka, dikerjakan di Sprint 2) |
-| `/kasir` | Halaman awal Kasir (masih kerangka, dikerjakan di KTA-08) |
+| `/kasir` | Kasir (P12): cari barang, keranjang, bayar tunai, simpan dan cetak nota. Admin dan Kasir; butuh JavaScript |
+| `/kasir/cari?q=` | Pencarian untuk Kasir (JSON, tanpa harga beli) |
+| `/penjualan` | Riwayat penjualan per tanggal (P13). Kasir hanya transaksinya sendiri |
+| `/penjualan/:id` | Detail transaksi dan nota (P14). Kasir hanya miliknya; `?cetak=1` membuka dialog cetak |
 | `/dev/komponen` | Token dan komponen di dua tema; hanya Admin dan hanya saat pengembangan |
 | `/health` | Memeriksa koneksi ke PostgreSQL; terbuka tanpa login |
-| Penjualan, Pembelian, Laporan, Pengguna | Halaman 404 sampai modulnya dibuat |
+| Pembelian, Laporan, Pengguna | Halaman 404 sampai modulnya dibuat |
 
 Akun seed: `admin` / `admin123` (Admin), `kasir1` / `kasir123` (Kasir). Ganti sebelum demo online.
 Username tidak membedakan huruf besar dan kecil; simpan username dalam huruf kecil saat menambah pengguna.
@@ -106,15 +105,17 @@ src/lib/        prisma, format Rupiah dan tanggal, ikon Lucide, peta badge
 src/middleware/ auth (login dan peran), session, csrf, shell, halaman galat
 src/modules/    satu modul satu folder; service memegang aturan bisnis (auth, inventory, shared/StockService)
 src/views/      layouts, components (makro), pages, errors, dev
-public/         css (tokens.css, app.css, fonts.css), js (theme.js, shell.js), fonts
+public/         css (tokens.css, app.css, fonts.css), js, fonts, uploads/products (gambar barang, tidak ikut git)
 tests/          unit dan integration
 docs/           paket dokumen (01 sampai 11)
 ```
 
 ## Yang masih sementara
 
-- Halaman `/dashboard` dan `/kasir` hanya kerangka; Penjualan, Pembelian, Laporan, dan Pengguna menampilkan 404 sampai dibuat.
-- Kolom Referensi di riwayat mutasi belum bertaut ke nota atau PO (menunggu KTA-07 dan KTA-11).
+- Halaman `/dashboard` hanya kerangka; Pembelian, Laporan, dan Pengguna menampilkan 404 sampai dibuat. Void transaksi (tombol di nota) dikerjakan di KTA-12.
+- Token kirim ganda di Kasir disimpan di memori proses (`docs/05` ADR-012): benar untuk satu proses Node. Bila aplikasi dijalankan lebih dari satu proses, pindahkan ke basis data.
+- Kolom Referensi di riwayat mutasi sudah bertaut ke nota (untuk Admin); tautan ke PO menunggu KTA-11.
+- Gambar barang disimpan di disk lokal `public/uploads/products/` (bukan object storage), maksimal 2 MB per berkas. Cocok untuk satu proses/satu toko; backup harus menyertakan folder `public/uploads/` (ADR-013). Catatan: `vitest.config.ts` memuat `.env` otomatis agar `TEST_DATABASE_URL` dipakai.
 - Penyimpanan sesi di memori: sesi hilang saat server dimulai ulang. Cukup untuk demo; opsi `connect-pg-simple` ada di `docs/05` §9.
 - `NODE_ENV=production` lewat http: cookie sesi tidak diberi `Secure` (otomatis hanya untuk HTTPS). Untuk HTTPS di belakang proxy, atur `trust proxy`.
 - Prisma dipin ke 7.10.1. Jangan jalankan `npm install prisma` tanpa versi: tag `latest` di npm saat ini menunjuk ke 8.0.0-rc.
@@ -122,7 +123,7 @@ docs/           paket dokumen (01 sampai 11)
 ## Aturan UI
 
 Semua warna, ukuran huruf, spasi, dan radius berasal dari `tokens.css` (`docs/07-frontend-anti-slop.md`). Pemeriksaan
-otomatis ada di 07 §11. Dua hasil yang sah: `box-shadow` pada drawer menu (elemen melayang) dan `font-family` di `fonts.css` (`@font-face`).
+otomatis ada di 07 §11. Hasil yang sah: `box-shadow` pada drawer, menu pengguna, dan toast (elemen melayang), serta `font-family` di `fonts.css` (`@font-face`) dan `.nota` (satu-satunya pemakaian huruf kode di luar `.kode`, 06 §3).
 
 ## Git
 

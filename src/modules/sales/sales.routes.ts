@@ -1,0 +1,18 @@
+import { Router } from "express";
+import { renderGalat } from "../../middleware/errors.js";
+import * as c from "./sales.controller.js";
+
+// Rute Sales: 05-architecture-data.md §7. Admin dan Kasir boleh membuka semuanya; Kasir hanya melihat transaksinya
+// sendiri (BR-15, diperiksa di controller). Void (POST /penjualan/:id/void) dikerjakan di KTA-12.
+export const salesRoutes = Router();
+
+salesRoutes.param("id", (_req, res, next, nilai) => {
+  if (!/^\d+$/.test(String(nilai))) return renderGalat(res, 404);
+  next();
+});
+
+salesRoutes.get("/kasir", c.tampilkanKasir);
+salesRoutes.get("/kasir/cari", c.cari);
+salesRoutes.post("/kasir", c.simpanTransaksi);
+salesRoutes.get("/penjualan", c.riwayat);
+salesRoutes.get("/penjualan/:id", c.tampilkanNota);

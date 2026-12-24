@@ -1,0 +1,66 @@
+{% extends "layouts/base.njk" %}
+{% from "components/macros.njk" import alert, badge %}
+
+{% block head %}
+<script src="/js/kasir-inti.js" defer></script>
+<script src="/js/kasir.js" defer></script>
+{% endblock %}
+
+{# P12 Kasir (08-page-specs.md): kiri mencari dan memilih, kanan keranjang dan pembayaran. Total dan kembalian adalah
+   angka terbesar. Alur keyboard: 07-frontend-anti-slop.md §7. #}
+{% block content %}
+<div class="page-header">
+  <h1>Kasir</h1>
+</div>
+
+<noscript>{{ alert('bad', 'Halaman Kasir memerlukan JavaScript. Aktifkan JavaScript di browser, lalu muat ulang halaman ini.') }}</noscript>
+
+<div class="kasir">
+  <section class="kasir-cari" aria-labelledby="judul-cari">
+    <h2 id="judul-cari">Cari barang</h2>
+    <div class="search kasir-search">
+      {{ icon('search') }}
+      <input id="kasir-cari" type="search" role="combobox" aria-expanded="false" aria-controls="kasir-hasil" aria-autocomplete="list"
+        aria-label="Cari barang berdasarkan SKU, nama, merek, atau spesifikasi"
+        placeholder="Cari SKU, nama, merek, atau spesifikasi (misalnya AM4)" autocomplete="off" autofocus>
+    </div>
+    <p id="kasir-pesan" class="hint" aria-live="polite"></p>
+    <ul id="kasir-hasil" class="kasir-hasil" role="listbox" aria-label="Hasil pencarian" hidden></ul>
+  </section>
+
+  <form method="post" action="/kasir" id="form-kasir" class="kasir-keranjang" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <input type="hidden" name="tokenKirim" value="{{ token }}">
+    <div id="kasir-isian" hidden></div>
+
+    <h2>Keranjang <span id="kasir-jumlah" class="text-muted">(0 item)</span></h2>
+    {% if galat %}<div class="kasir-galat">{{ alert('bad', galat) }}</div>{% endif %}
+    <p id="kasir-kosong" class="text-muted">Cari barang lalu tambahkan ke keranjang.</p>
+    <ul id="kasir-item" class="kasir-item"></ul>
+
+    <div class="kasir-ringkasan">
+      <div class="kasir-baris"><span>Total</span><span id="kasir-total" class="kasir-angka">Rp&nbsp;0</span></div>
+      <div class="field kasir-bayar">
+        <label for="kasir-bayar">Bayar tunai (Rp)</label>
+        <input id="kasir-bayar" name="bayar" type="text" inputmode="numeric" autocomplete="off">
+      </div>
+      <div class="kasir-baris"><span id="kasir-label-kembali">Kembalian</span><span id="kasir-kembali" class="kasir-angka">Rp&nbsp;0</span></div>
+      <p id="kasir-alasan" class="hint" aria-live="polite"></p>
+      <div class="kasir-aksi">
+        <button type="button" class="btn btn-secondary btn-lg" id="kasir-batal">Batal</button>
+        <button type="submit" class="btn btn-primary btn-lg" id="kasir-simpan" disabled aria-describedby="kasir-alasan">
+          <span class="spinner" hidden>{{ icon('loader-circle') }}</span>
+          <span data-label>Simpan dan cetak nota</span>
+        </button>
+      </div>
+      <p class="hint">Enter menambahkan barang yang tersorot. Ctrl + Enter menyimpan dan mencetak nota.</p>
+    </div>
+  </form>
+</div>
+
+<script type="application/json" id="data-kasir">{{ dataKasir | safe }}</script>
+<template id="tpl-badge-aman">{{ badge('stok', 'aman') }}</template>
+<template id="tpl-badge-menipis">{{ badge('stok', 'menipis') }}</template>
+<template id="tpl-badge-habis">{{ badge('stok', 'habis') }}</template>
+<template id="tpl-thumb-kosong">{{ icon('image-off', 16) }}</template>
+{% endblock %}

@@ -34,17 +34,26 @@
   {% endif %}
 </div>
 
-<dl class="ringkasan">
-  <div><dt>Stok</dt><dd>{{ b.stok | angka }} {{ b.satuan }}</dd></div>
-  <div><dt>Stok minimum</dt><dd>{{ b.stokMinimum | angka }} {{ b.satuan }}</dd></div>
-  <div><dt>Kategori</dt><dd>{{ b.category.nama }}</dd></div>
-  <div><dt>Merek</dt><dd>{{ b.merek }}</dd></div>
-  <div><dt>Spesifikasi kunci</dt><dd>{{ b.spesifikasi or '-' }}</dd></div>
-  <div><dt>Masa garansi</dt><dd>{% if b.garansiBulan > 0 %}{{ b.garansiBulan }} bulan{% else %}Tanpa garansi{% endif %}</dd></div>
-  <div><dt>Lokasi rak</dt><dd>{{ b.lokasiRak or '-' }}</dd></div>
-  <div><dt>Harga jual</dt><dd>{{ b.hargaJual | rupiah }}</dd></div>
-  {% if admin %}<div><dt>Harga beli</dt><dd>{{ b.hargaBeli | rupiah }}</dd></div>{% endif %}
-</dl>
+<div class="detail-utama">
+  <div class="detail-gambar">
+    {% if b.gambar %}
+    <img src="{{ b.gambar }}" alt="Gambar {{ b.nama }}" class="gambar-barang">
+    {% else %}
+    <div class="gambar-kosong">{{ icon('image-off') }}<span>Belum ada gambar.</span></div>
+    {% endif %}
+  </div>
+  <dl class="ringkasan">
+    <div><dt>Stok</dt><dd>{{ b.stok | angka }} {{ b.satuan }}</dd></div>
+    <div><dt>Stok minimum</dt><dd>{{ b.stokMinimum | angka }} {{ b.satuan }}</dd></div>
+    <div><dt>Kategori</dt><dd>{{ b.category.nama }}</dd></div>
+    <div><dt>Merek</dt><dd>{{ b.merek }}</dd></div>
+    <div><dt>Spesifikasi kunci</dt><dd>{{ b.spesifikasi or '-' }}</dd></div>
+    <div><dt>Masa garansi</dt><dd>{% if b.garansiBulan > 0 %}{{ b.garansiBulan }} bulan{% else %}Tanpa garansi{% endif %}</dd></div>
+    <div><dt>Lokasi rak</dt><dd>{{ b.lokasiRak or '-' }}</dd></div>
+    <div><dt>Harga jual</dt><dd>{{ b.hargaJual | rupiah }}</dd></div>
+    {% if admin %}<div><dt>Harga beli</dt><dd>{{ b.hargaBeli | rupiah }}</dd></div>{% endif %}
+  </dl>
+</div>
 
 <section class="section">
   <h2>Riwayat mutasi stok</h2>
@@ -73,8 +82,9 @@
           <td class="num">{{ '+' if m.perubahan > 0 else '−' }}{{ m.perubahan | abs | angka }}</td>
           <td class="num">{{ m.stokSebelum | angka }}</td>
           <td class="num">{{ m.stokSesudah | angka }}</td>
-          {# TODO (KTA-07, KTA-11): tautkan ke nota (P14) atau PO (P11) bila refTipe terisi. #}
-          <td>{% if m.refId %}{{ kode(m.refTipe ~ ' #' ~ m.refId) }}{% endif %}</td>
+          {# Admin membuka nota (P14); Kasir hanya melihat nomornya karena nota orang lain tidak bisa dibuka (BR-15).
+             TODO (KTA-11): tautkan PO (P11). #}
+          <td>{% if m.refNomor %}{% if admin %}<a href="/penjualan/{{ m.refId }}">{{ kode(m.refNomor) }}</a>{% else %}{{ kode(m.refNomor) }}{% endif %}{% elif m.refId %}{{ kode(m.refTipe ~ ' #' ~ m.refId) }}{% endif %}</td>
           <td>{{ m.user.nama }}</td>
           <td>{{ m.catatan }}</td>
         </tr>

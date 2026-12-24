@@ -43,3 +43,21 @@ export function tanggalJam(d: Date | string): string {
   const p = bagian(d);
   return `${tanggal(d)}, ${p.hour}.${p.minute}`;
 }
+
+/** `20261231`: tanggal WIB untuk nomor dokumen (BR-08). */
+export function kodeTanggal(d: Date | string): string {
+  const p = bagian(d);
+  return `${p.year}${String(p.month).padStart(2, "0")}${String(p.day).padStart(2, "0")}`;
+}
+
+/** `2026-12-31`: tanggal WIB untuk kolom tanggal di formulir. */
+export function tanggalIso(d: Date | string): string {
+  const k = kodeTanggal(d);
+  return `${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6, 8)}`;
+}
+
+/** Awal dan akhir (eksklusif) satu hari kalender WIB, dari `YYYY-MM-DD`. WIB tidak memakai waktu musim panas. */
+export function rentangHariWib(tanggalIsoStr: string): { dari: Date; sampai: Date } {
+  const dari = new Date(`${tanggalIsoStr}T00:00:00+07:00`);
+  return { dari, sampai: new Date(dari.getTime() + 24 * 60 * 60 * 1000) };
+}

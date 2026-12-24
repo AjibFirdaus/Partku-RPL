@@ -61,6 +61,7 @@ export type ProductMinAggregateOutputType = {
   stok: number | null
   stokMinimum: number | null
   aktif: boolean | null
+  gambar: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -80,6 +81,7 @@ export type ProductMaxAggregateOutputType = {
   stok: number | null
   stokMinimum: number | null
   aktif: boolean | null
+  gambar: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -99,6 +101,7 @@ export type ProductCountAggregateOutputType = {
   stok: number
   stokMinimum: number
   aktif: number
+  gambar: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -140,6 +143,7 @@ export type ProductMinAggregateInputType = {
   stok?: true
   stokMinimum?: true
   aktif?: true
+  gambar?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -159,6 +163,7 @@ export type ProductMaxAggregateInputType = {
   stok?: true
   stokMinimum?: true
   aktif?: true
+  gambar?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -178,6 +183,7 @@ export type ProductCountAggregateInputType = {
   stok?: true
   stokMinimum?: true
   aktif?: true
+  gambar?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -284,6 +290,7 @@ export type ProductGroupByOutputType = {
   stok: number
   stokMinimum: number
   aktif: boolean
+  gambar: string | null
   createdAt: Date
   updatedAt: Date
   _count: ProductCountAggregateOutputType | null
@@ -326,6 +333,7 @@ export type ProductWhereInput = {
   stok?: Prisma.IntFilter<"Product"> | number
   stokMinimum?: Prisma.IntFilter<"Product"> | number
   aktif?: Prisma.BoolFilter<"Product"> | boolean
+  gambar?: Prisma.StringNullableFilter<"Product"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
@@ -349,6 +357,7 @@ export type ProductOrderByWithRelationInput = {
   stok?: Prisma.SortOrder
   stokMinimum?: Prisma.SortOrder
   aktif?: Prisma.SortOrder
+  gambar?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   category?: Prisma.CategoryOrderByWithRelationInput
@@ -375,6 +384,7 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   stok?: Prisma.IntFilter<"Product"> | number
   stokMinimum?: Prisma.IntFilter<"Product"> | number
   aktif?: Prisma.BoolFilter<"Product"> | boolean
+  gambar?: Prisma.StringNullableFilter<"Product"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
@@ -398,6 +408,7 @@ export type ProductOrderByWithAggregationInput = {
   stok?: Prisma.SortOrder
   stokMinimum?: Prisma.SortOrder
   aktif?: Prisma.SortOrder
+  gambar?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ProductCountOrderByAggregateInput
@@ -425,6 +436,7 @@ export type ProductScalarWhereWithAggregatesInput = {
   stok?: Prisma.IntWithAggregatesFilter<"Product"> | number
   stokMinimum?: Prisma.IntWithAggregatesFilter<"Product"> | number
   aktif?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
+  gambar?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Product"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Product"> | Date | string
 }
@@ -442,6 +454,7 @@ export type ProductCreateInput = {
   stok?: number
   stokMinimum?: number
   aktif?: boolean
+  gambar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutProductsInput
@@ -465,6 +478,7 @@ export type ProductUncheckedCreateInput = {
   stok?: number
   stokMinimum?: number
   aktif?: boolean
+  gambar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   poItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutProductInput
@@ -485,6 +499,7 @@ export type ProductUpdateInput = {
   stok?: Prisma.IntFieldUpdateOperationsInput | number
   stokMinimum?: Prisma.IntFieldUpdateOperationsInput | number
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gambar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -508,6 +523,7 @@ export type ProductUncheckedUpdateInput = {
   stok?: Prisma.IntFieldUpdateOperationsInput | number
   stokMinimum?: Prisma.IntFieldUpdateOperationsInput | number
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gambar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   poItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutProductNestedInput
@@ -530,6 +546,7 @@ export type ProductCreateManyInput = {
   stok?: number
   stokMinimum?: number
   aktif?: boolean
+  gambar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -547,6 +564,7 @@ export type ProductUpdateManyMutationInput = {
   stok?: Prisma.IntFieldUpdateOperationsInput | number
   stokMinimum?: Prisma.IntFieldUpdateOperationsInput | number
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gambar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -566,6 +584,7 @@ export type ProductUncheckedUpdateManyInput = {
   stok?: Prisma.IntFieldUpdateOperationsInput | number
   stokMinimum?: Prisma.IntFieldUpdateOperationsInput | number
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gambar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -595,6 +614,7 @@ export type ProductCountOrderByAggregateInput = {
   stok?: Prisma.SortOrder
   stokMinimum?: Prisma.SortOrder
   aktif?: Prisma.SortOrder
+  gambar?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -624,6 +644,7 @@ export type ProductMaxOrderByAggregateInput = {
   stok?: Prisma.SortOrder
   stokMinimum?: Prisma.SortOrder
   aktif?: Prisma.SortOrder
+  gambar?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -643,6 +664,7 @@ export type ProductMinOrderByAggregateInput = {
   stok?: Prisma.SortOrder
   stokMinimum?: Prisma.SortOrder
   aktif?: Prisma.SortOrder
+  gambar?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -763,6 +785,7 @@ export type ProductCreateWithoutCategoryInput = {
   stok?: number
   stokMinimum?: number
   aktif?: boolean
+  gambar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   poItems?: Prisma.PurchaseOrderItemCreateNestedManyWithoutProductInput
@@ -784,6 +807,7 @@ export type ProductUncheckedCreateWithoutCategoryInput = {
   stok?: number
   stokMinimum?: number
   aktif?: boolean
+  gambar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   poItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutProductInput
@@ -835,6 +859,7 @@ export type ProductScalarWhereInput = {
   stok?: Prisma.IntFilter<"Product"> | number
   stokMinimum?: Prisma.IntFilter<"Product"> | number
   aktif?: Prisma.BoolFilter<"Product"> | boolean
+  gambar?: Prisma.StringNullableFilter<"Product"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
 }
@@ -852,6 +877,7 @@ export type ProductCreateWithoutPoItemsInput = {
   stok?: number
   stokMinimum?: number
   aktif?: boolean
+  gambar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutProductsInput
@@ -874,6 +900,7 @@ export type ProductUncheckedCreateWithoutPoItemsInput = {
   stok?: number
   stokMinimum?: number
   aktif?: boolean
+  gambar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   saleItems?: Prisma.SaleItemUncheckedCreateNestedManyWithoutProductInput
@@ -909,6 +936,7 @@ export type ProductUpdateWithoutPoItemsInput = {
   stok?: Prisma.IntFieldUpdateOperationsInput | number
   stokMinimum?: Prisma.IntFieldUpdateOperationsInput | number
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gambar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -931,6 +959,7 @@ export type ProductUncheckedUpdateWithoutPoItemsInput = {
   stok?: Prisma.IntFieldUpdateOperationsInput | number
   stokMinimum?: Prisma.IntFieldUpdateOperationsInput | number
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gambar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   saleItems?: Prisma.SaleItemUncheckedUpdateManyWithoutProductNestedInput
@@ -950,6 +979,7 @@ export type ProductCreateWithoutSaleItemsInput = {
   stok?: number
   stokMinimum?: number
   aktif?: boolean
+  gambar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutProductsInput
@@ -972,6 +1002,7 @@ export type ProductUncheckedCreateWithoutSaleItemsInput = {
   stok?: number
   stokMinimum?: number
   aktif?: boolean
+  gambar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   poItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutProductInput
@@ -1007,6 +1038,7 @@ export type ProductUpdateWithoutSaleItemsInput = {
   stok?: Prisma.IntFieldUpdateOperationsInput | number
   stokMinimum?: Prisma.IntFieldUpdateOperationsInput | number
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gambar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1029,6 +1061,7 @@ export type ProductUncheckedUpdateWithoutSaleItemsInput = {
   stok?: Prisma.IntFieldUpdateOperationsInput | number
   stokMinimum?: Prisma.IntFieldUpdateOperationsInput | number
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gambar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   poItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutProductNestedInput
@@ -1048,6 +1081,7 @@ export type ProductCreateWithoutMutasiStokInput = {
   stok?: number
   stokMinimum?: number
   aktif?: boolean
+  gambar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutProductsInput
@@ -1070,6 +1104,7 @@ export type ProductUncheckedCreateWithoutMutasiStokInput = {
   stok?: number
   stokMinimum?: number
   aktif?: boolean
+  gambar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   poItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutProductInput
@@ -1105,6 +1140,7 @@ export type ProductUpdateWithoutMutasiStokInput = {
   stok?: Prisma.IntFieldUpdateOperationsInput | number
   stokMinimum?: Prisma.IntFieldUpdateOperationsInput | number
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gambar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutProductsNestedInput
@@ -1127,6 +1163,7 @@ export type ProductUncheckedUpdateWithoutMutasiStokInput = {
   stok?: Prisma.IntFieldUpdateOperationsInput | number
   stokMinimum?: Prisma.IntFieldUpdateOperationsInput | number
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gambar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   poItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutProductNestedInput
@@ -1147,6 +1184,7 @@ export type ProductCreateManyCategoryInput = {
   stok?: number
   stokMinimum?: number
   aktif?: boolean
+  gambar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1164,6 +1202,7 @@ export type ProductUpdateWithoutCategoryInput = {
   stok?: Prisma.IntFieldUpdateOperationsInput | number
   stokMinimum?: Prisma.IntFieldUpdateOperationsInput | number
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gambar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   poItems?: Prisma.PurchaseOrderItemUpdateManyWithoutProductNestedInput
@@ -1185,6 +1224,7 @@ export type ProductUncheckedUpdateWithoutCategoryInput = {
   stok?: Prisma.IntFieldUpdateOperationsInput | number
   stokMinimum?: Prisma.IntFieldUpdateOperationsInput | number
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gambar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   poItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutProductNestedInput
@@ -1206,6 +1246,7 @@ export type ProductUncheckedUpdateManyWithoutCategoryInput = {
   stok?: Prisma.IntFieldUpdateOperationsInput | number
   stokMinimum?: Prisma.IntFieldUpdateOperationsInput | number
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gambar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1274,6 +1315,7 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   stok?: boolean
   stokMinimum?: boolean
   aktif?: boolean
+  gambar?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
@@ -1298,6 +1340,7 @@ export type ProductSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   stok?: boolean
   stokMinimum?: boolean
   aktif?: boolean
+  gambar?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
@@ -1318,6 +1361,7 @@ export type ProductSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   stok?: boolean
   stokMinimum?: boolean
   aktif?: boolean
+  gambar?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
@@ -1338,11 +1382,12 @@ export type ProductSelectScalar = {
   stok?: boolean
   stokMinimum?: boolean
   aktif?: boolean
+  gambar?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sku" | "nama" | "categoryId" | "merek" | "spesifikasi" | "lokasiRak" | "satuan" | "garansiBulan" | "hargaBeli" | "hargaJual" | "stok" | "stokMinimum" | "aktif" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
+export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sku" | "nama" | "categoryId" | "merek" | "spesifikasi" | "lokasiRak" | "satuan" | "garansiBulan" | "hargaBeli" | "hargaJual" | "stok" | "stokMinimum" | "aktif" | "gambar" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   poItems?: boolean | Prisma.Product$poItemsArgs<ExtArgs>
@@ -1380,6 +1425,7 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     stok: number
     stokMinimum: number
     aktif: boolean
+    gambar: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["product"]>
@@ -1823,6 +1869,7 @@ export interface ProductFieldRefs {
   readonly stok: Prisma.FieldRef<"Product", 'Int'>
   readonly stokMinimum: Prisma.FieldRef<"Product", 'Int'>
   readonly aktif: Prisma.FieldRef<"Product", 'Boolean'>
+  readonly gambar: Prisma.FieldRef<"Product", 'String'>
   readonly createdAt: Prisma.FieldRef<"Product", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Product", 'DateTime'>
 }

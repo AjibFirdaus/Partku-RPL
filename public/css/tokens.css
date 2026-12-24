@@ -11,11 +11,17 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg:            #FFFFFF;  /* latar halaman */
-  --surface:       #F4F5F7;  /* sidebar, header tabel, panel */
-  --surface-2:     #EBEEF2;  /* hover baris, badge netral */
-  --border:        #D8DDE4;  /* garis pemisah dekoratif */
-  --border-strong: #6B7684;  /* batas kolom isian dan tombol (kontras 3:1) */
+  /* Permukaan (nama kanonik) dan alias semantik yang dipakai komponen. */
+  --bg-canvas:      #FFFFFF;  /* latar halaman */
+  --bg-table-header:#F4F5F7;  /* sidebar, header tabel, panel */
+  --bg-row-hover:   #EBEEF2;  /* hover baris */
+  --border-row:     #D8DDE4;  /* garis pemisah dekoratif */
+
+  --bg:             var(--bg-canvas);
+  --surface:        var(--bg-table-header);
+  --surface-2:      var(--bg-row-hover);
+  --border:         var(--border-row);
+  --border-strong:  #6B7684;  /* batas kolom isian dan tombol (kontras 3:1) */
 
   --text:          #18212B;
   --text-muted:    #505B68;
@@ -25,12 +31,38 @@
   --on-accent:     #FFFFFF;
   --focus:         #1E4FA8;
 
-  --success:       #17703A;
-  --success-bg:    #E4F3E9;
-  --warning:       #8A5200;
-  --warning-bg:    #FCEFD6;
-  --danger:        #B42318;
-  --danger-bg:     #FCE6E3;
+  /* Badge semantik. Tema terang tetap datar: garis badge transparan. */
+  --badge-success-bg: #E4F3E9;
+  --badge-success-border: transparent;
+  --badge-success-fg: #17703A;
+  --badge-warning-bg: #FCEFD6;
+  --badge-warning-border: transparent;
+  --badge-warning-fg: #8A5200;
+  --badge-danger-bg: #FCE6E3;
+  --badge-danger-border: transparent;
+  --badge-danger-fg: #B42318;
+  --badge-draft-bg: #EBEEF2;
+  --badge-draft-border: transparent;
+  --badge-draft-fg: #18212B;
+  --badge-ordered-bg: #EBEEF2;
+  --badge-ordered-border: transparent;
+  --badge-ordered-fg: #1E4FA8;
+  --badge-canceled-bg: #EBEEF2;
+  --badge-canceled-border: transparent;
+  --badge-canceled-fg: #505B68;
+  --badge-inactive-bg: #EBEEF2;
+  --badge-inactive-border: transparent;
+  --badge-inactive-fg: #505B68;
+
+  --success:       var(--badge-success-fg);
+  --success-bg:    var(--badge-success-bg);
+  --success-border:var(--badge-success-border);
+  --warning:       var(--badge-warning-fg);
+  --warning-bg:    var(--badge-warning-bg);
+  --warning-border:var(--badge-warning-border);
+  --danger:        var(--badge-danger-fg);
+  --danger-bg:     var(--badge-danger-bg);
+  --danger-border: var(--badge-danger-border);
   --on-danger:     #FFFFFF;
 
   --overlay:        rgba(24, 33, 43, 0.45);
@@ -45,11 +77,16 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --bg:            #111823;
-    --surface:       #18212E;
-    --surface-2:     #1F2A3A;
-    --border:        #2A3647;
-    --border-strong: #7E8A9B;
+    --bg-canvas:      #000000;
+    --bg-table-header:#0a0a0a;
+    --bg-row-hover:   #0f0f0f;
+    --border-row:     #1a1a1a;
+
+    --bg:             var(--bg-canvas);
+    --surface:        var(--bg-table-header);
+    --surface-2:      var(--bg-row-hover);
+    --border:         var(--border-row);
+    --border-strong:  #262626;
 
     --text:          #E8EDF4;
     --text-muted:    #A3AFBF;
@@ -59,12 +96,37 @@
     --on-accent:     #0B1424;
     --focus:         #8DB4F5;
 
-    --success:       #63D08D;
-    --success-bg:    #12301F;
-    --warning:       #F2B964;
-    --warning-bg:    #3A2A0E;
-    --danger:        #FF9087;
-    --danger-bg:     #3D1714;
+    --badge-success-bg: #071a0e;
+    --badge-success-border: #0f3d20;
+    --badge-success-fg: #4ade80;
+    --badge-warning-bg: #1c1202;
+    --badge-warning-border: #422b04;
+    --badge-warning-fg: #fbbf24;
+    --badge-danger-bg: #1c0808;
+    --badge-danger-border: #421414;
+    --badge-danger-fg: #f87171;
+    --badge-draft-bg: #1f1f1f;
+    --badge-draft-border: #474747;
+    --badge-draft-fg: #e5e5e5;
+    --badge-ordered-bg: #141414;
+    --badge-ordered-border: #2e2e2e;
+    --badge-ordered-fg: #6ea8fe;
+    --badge-canceled-bg: #141414;
+    --badge-canceled-border: #292929;
+    --badge-canceled-fg: #9e9e9e;
+    --badge-inactive-bg: #0d0d0d;
+    --badge-inactive-border: #242424;
+    --badge-inactive-fg: #858585;
+
+    --success:       var(--badge-success-fg);
+    --success-bg:    var(--badge-success-bg);
+    --success-border:var(--badge-success-border);
+    --warning:       var(--badge-warning-fg);
+    --warning-bg:    var(--badge-warning-bg);
+    --warning-border:var(--badge-warning-border);
+    --danger:        var(--badge-danger-fg);
+    --danger-bg:     var(--badge-danger-bg);
+    --danger-border: var(--badge-danger-border);
     --on-danger:     #2A0A07;
 
     --overlay:        rgba(0, 0, 0, 0.6);
@@ -75,11 +137,16 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg:            #111823;
-  --surface:       #18212E;
-  --surface-2:     #1F2A3A;
-  --border:        #2A3647;
-  --border-strong: #7E8A9B;
+  --bg-canvas:      #000000;
+  --bg-table-header:#0a0a0a;
+  --bg-row-hover:   #0f0f0f;
+  --border-row:     #1a1a1a;
+
+  --bg:             var(--bg-canvas);
+  --surface:        var(--bg-table-header);
+  --surface-2:      var(--bg-row-hover);
+  --border:         var(--border-row);
+  --border-strong:  #262626;
 
   --text:          #E8EDF4;
   --text-muted:    #A3AFBF;
@@ -89,12 +156,37 @@
   --on-accent:     #0B1424;
   --focus:         #8DB4F5;
 
-  --success:       #63D08D;
-  --success-bg:    #12301F;
-  --warning:       #F2B964;
-  --warning-bg:    #3A2A0E;
-  --danger:        #FF9087;
-  --danger-bg:     #3D1714;
+  --badge-success-bg: #071a0e;
+  --badge-success-border: #0f3d20;
+  --badge-success-fg: #4ade80;
+  --badge-warning-bg: #1c1202;
+  --badge-warning-border: #422b04;
+  --badge-warning-fg: #fbbf24;
+  --badge-danger-bg: #1c0808;
+  --badge-danger-border: #421414;
+  --badge-danger-fg: #f87171;
+  --badge-draft-bg: #1f1f1f;
+  --badge-draft-border: #474747;
+  --badge-draft-fg: #e5e5e5;
+  --badge-ordered-bg: #141414;
+  --badge-ordered-border: #2e2e2e;
+  --badge-ordered-fg: #6ea8fe;
+  --badge-canceled-bg: #141414;
+  --badge-canceled-border: #292929;
+  --badge-canceled-fg: #9e9e9e;
+  --badge-inactive-bg: #0d0d0d;
+  --badge-inactive-border: #242424;
+  --badge-inactive-fg: #858585;
+
+  --success:       var(--badge-success-fg);
+  --success-bg:    var(--badge-success-bg);
+  --success-border:var(--badge-success-border);
+  --warning:       var(--badge-warning-fg);
+  --warning-bg:    var(--badge-warning-bg);
+  --warning-border:var(--badge-warning-border);
+  --danger:        var(--badge-danger-fg);
+  --danger-bg:     var(--badge-danger-bg);
+  --danger-border: var(--badge-danger-border);
   --on-danger:     #2A0A07;
 
   --overlay:        rgba(0, 0, 0, 0.6);
@@ -264,16 +356,21 @@ a:hover { color: var(--accent-hover); }
   gap: var(--space-1);
   min-height: 1.5rem;
   padding: 0 var(--space-2);
+  border: 1px solid transparent;
   border-radius: var(--r-pill);
   font-size: var(--text-sm);
   font-weight: 600;
   white-space: nowrap;
 }
-.badge-ok      { background: var(--success-bg); color: var(--success); }
-.badge-warn    { background: var(--warning-bg); color: var(--warning); }
-.badge-bad     { background: var(--danger-bg);  color: var(--danger); }
-.badge-info    { background: var(--surface-2);  color: var(--accent); }
-.badge-neutral { background: var(--surface-2);  color: var(--text-muted); }
+.badge-ok       { background: var(--badge-success-bg);  color: var(--badge-success-fg);  border-color: var(--badge-success-border); }
+.badge-warn     { background: var(--badge-warning-bg);  color: var(--badge-warning-fg);  border-color: var(--badge-warning-border); }
+.badge-bad      { background: var(--badge-danger-bg);   color: var(--badge-danger-fg);   border-color: var(--badge-danger-border); }
+.badge-draft    { background: var(--badge-draft-bg);    color: var(--badge-draft-fg);    border-color: var(--badge-draft-border); }
+.badge-ordered  { background: var(--badge-ordered-bg);  color: var(--badge-ordered-fg);  border-color: var(--badge-ordered-border); }
+.badge-canceled { background: var(--badge-canceled-bg); color: var(--badge-canceled-fg); border-color: var(--badge-canceled-border); }
+.badge-inactive { background: var(--badge-inactive-bg); color: var(--badge-inactive-fg); border-color: var(--badge-inactive-border); }
+.badge-info     { background: var(--badge-ordered-bg);  color: var(--badge-ordered-fg);  border-color: var(--badge-ordered-border); }
+.badge-neutral  { background: var(--badge-draft-bg);    color: var(--badge-draft-fg);    border-color: var(--badge-draft-border); }
 
 /* ---------- 9. Pesan inline (tanpa garis warna di sisi) ---------- */
 .alert { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--r-control); font-size: var(--text-sm); }

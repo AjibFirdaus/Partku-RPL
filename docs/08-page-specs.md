@@ -120,6 +120,7 @@ Wireframe teks di bawah hanya menunjukkan **susunan dan isi**, bukan tampilan ak
 ```
 
 - SKU memakai `.kode`. Merek dan spesifikasi kunci tampil sebagai baris kedua redup di bawah nama, dipisah koma.
+- Di depan nama ada thumbnail gambar barang 40 × 40 px (`object-fit: cover`); bila barang tidak punya gambar, tampil kotak dengan ikon `image-off` dan `aria-hidden="true"`. Thumbnail juga muncul untuk Kasir.
 - Kolom Stok, Harga beli (hanya Admin), dan Harga jual rata kanan. Satuan tertulis di header ("Stok (pcs)"). 20 baris per halaman (06 §7).
 - Pencarian jalan saat mengetik (jeda 300 ms) dan juga cocok dengan spesifikasi kunci (misalnya `AM4`). Beberapa kata harus cocok semuanya; `%` dan `_` dicari apa adanya. Filter: kategori dan status (Aman, Menipis, Habis, Nonaktif).
 - Aksi per baris: **Lihat** (semua), **Ubah** (Admin). Barang nonaktif tampil redup dengan badge Nonaktif, dapat difilter.
@@ -154,9 +155,11 @@ Wireframe teks di bawah hanya menunjukkan **susunan dan isi**, bukan tampilan ak
 | | Harga jual | Ya | Bilangan bulat ≥ 0; peringatan (bukan galat) bila lebih kecil dari harga beli |
 | Stok | Stok awal | Hanya saat tambah | Bilangan bulat ≥ 0 |
 | | Stok minimum | Ya | Bilangan bulat ≥ 0 |
+| Gambar | Gambar barang | Tidak | Satu berkas JPG/PNG/WebP, maksimal 2 MB; tipe diperiksa dari isi berkas di server; pratinjau langsung di form |
 
-- Mode **ubah**: kolom stok awal diganti tampilan stok saat ini (hanya baca) dengan tautan "Sesuaikan stok". Petunjuk: "Stok berubah lewat pembelian, penjualan, atau penyesuaian stok." (FR-INV-04)
-- Aksi: **Simpan barang** (utama), Batal. Galat tampil di bawah tiap kolom dan data yang sudah diisi tidak hilang.
+- Form memakai `enctype="multipart/form-data"`. Saat menambah atau mengganti gambar, pilih berkas lewat kolom **Gambar barang** dan pratinjau tampil sebelum disimpan; gambar baru menggantikan gambar lama dan berkas lama dihapus.
+- Mode **ubah**: kolom stok awal diganti tampilan stok saat ini (hanya baca) dengan tautan "Sesuaikan stok". Petunjuk: "Stok berubah lewat pembelian, penjualan, atau penyesuaian stok." (FR-INV-04) Bila barang sudah punya gambar, tampilkan gambar saat ini dan centang **Hapus gambar saat menyimpan**; membiarkan kolom berkas kosong tanpa centang mempertahankan gambar lama.
+- Aksi: **Simpan barang** (utama), Batal. Galat tampil di bawah tiap kolom (termasuk pesan ukuran/format gambar) dan data yang sudah diisi tidak hilang.
 
 ---
 
@@ -169,6 +172,8 @@ Wireframe teks di bawah hanya menunjukkan **susunan dan isi**, bukan tampilan ak
 | FR / UC | FR-INV-07, 08 / UC-05 |
 
 **Atas:** `.kode` SKU, nama barang, badge status stok, badge Nonaktif bila perlu. Aksi Admin: **Sesuaikan stok** (utama), Ubah, Nonaktifkan.
+
+**Gambar** di kiri ringkasan: foto barang persegi (maksimal 12 rem, `object-fit: contain`); bila tidak ada, kotak garis putus-putus dengan ikon `image-off` dan teks "Belum ada gambar." Di layar sempit, gambar tampil di atas ringkasan.
 
 **Ringkasan** (dua kolom label dan nilai): Stok, Stok minimum, Kategori, Merek, Spesifikasi kunci, Masa garansi, Lokasi rak, Harga jual; untuk Admin juga Harga beli.
 
@@ -321,7 +326,10 @@ Atas: `.kode` nomor PO, badge status, supplier, tanggal, pembuat. Tabel item (ha
 ```
 
 - **Total dan kembalian adalah angka terbesar di halaman.** Tombol Simpan dan cetak nota tidak pernah keluar dari layar.
+- Baris hasil pencarian dan baris keranjang menampilkan thumbnail gambar barang 40 × 40 px; bila tidak ada gambar, tampil fallback ikon `image-off`. Data gambar berasal dari `Product.gambar` dan ikut di JSON `/kasir/cari`, tanpa harga beli.
 - Perilaku keyboard dan pencarian: lihat `07` §7.
+- Enter segera sesudah mengetik SKU (tanpa menunggu hasil tampil) menambahkan hasil pertama, supaya pemindai atau pengetik cepat tidak menunggu. Hasil pencarian menampilkan status stok (Aman, Menipis, Habis). Pencarian yang gagal menampilkan pesan di bawah kolom cari, bukan halaman galat. Kolom bayar hanya menerima angka. Jumlah yang diketik ditolak bila bukan bilangan bulat minimal 1 atau melebihi stok, dan nilainya kembali ke semula.
+- Bila transaksi gagal disimpan (stok berubah, barang dinonaktifkan, uang kurang), halaman Kasir terbuka lagi dengan keranjang dan jumlah bayar yang sama, harga dan stok sudah diperbarui, barang yang bermasalah ditandai, dan Simpan terkunci sampai diperbaiki. Token kirim tidak berubah.
 - Barang Habis tampil di hasil cari dengan label "Habis" dan tombol Tambah nonaktif. Pencarian juga mencocokkan spesifikasi kunci, misalnya `ddr4` atau `am4`.
 - Jumlah melebihi stok: kolom jumlah galat dengan teks "Stok tersisa 18."
 - Bayar kurang dari total: teks "Uang kurang Rp 8.000", tombol Simpan nonaktif.
@@ -343,6 +351,8 @@ Atas: `.kode` nomor PO, badge status, supplier, tanggal, pembuat. Tabel item (ha
 Filter tanggal (default: hari ini), Admin juga filter Kasir dan Status. Kolom: Nomor (`.kode`), Waktu, Kasir (hanya Admin), Jumlah item, Total, Status, Buka. Di bawah tabel: "Total transaksi Selesai: Rp X" (tidak menghitung Void).
 
 **Kosong:** "Belum ada transaksi pada tanggal ini."
+
+Filter tanggal memakai satu hari kalender WIB (tanggal rusak kembali ke hari ini); filter Kasir dan Status ikut terkirim otomatis saat diubah. "Jumlah item" adalah jumlah baris barang. Kasir tidak melihat kolom Kasir dan tidak dapat memakai filter Kasir untuk melihat transaksi orang lain.
 
 ---
 
@@ -380,6 +390,7 @@ Kembali                           12.000
 ```
 
 - Nama dan alamat toko berasal dari konfigurasi (`.env`), tidak ditulis keras di kode.
+- Setelah "Simpan dan cetak nota", nota dibuka dengan `?cetak=1` dan dialog cetak browser terbuka otomatis satu kali (alamat dibersihkan supaya muat ulang tidak mencetak lagi). Dari riwayat, nota dibuka tanpa cetak otomatis. Tombol: **Cetak nota** (utama), Transaksi baru, Kembali. Tombol Batalkan transaksi (Admin) menyusul di KTA-12. Kasir yang membuka transaksi milik orang lain mendapat 403.
 - Nota memakai `--font-kode` karena kolom angka harus sejajar. Ini satu-satunya pengecualian pemakaian font kode di luar `.kode`.
 - Nama, harga, dan masa garansi di nota berasal dari snapshot transaksi (BR-04), bukan dari data barang saat ini. Baris "Garansi N bulan" hanya muncul untuk item yang bergaransi.
 

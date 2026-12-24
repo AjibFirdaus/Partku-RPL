@@ -10,6 +10,7 @@ import {
   sesuaikanStok,
   tambahStok,
 } from "../shared/stock.service.js";
+import { kondisiCari } from "../shared/pencarian-barang.js";
 import { type StatusStok, statusStok } from "../shared/stock-status.js";
 import type { DataBarangTambah, DataBarangUbah, FilterBarang } from "./inventory.schema.js";
 
@@ -27,6 +28,7 @@ const KOLOM_DASAR = {
   stokMinimum: true,
   hargaJual: true,
   aktif: true,
+  gambar: true,
   categoryId: true,
 } satisfies Prisma.ProductSelect;
 
@@ -50,6 +52,7 @@ export interface BarisBarang {
   stokMinimum: number;
   hargaJual: number;
   aktif: boolean;
+  gambar: string | null;
   categoryId: number;
   /** Hanya terisi untuk Admin. */
   hargaBeli?: number;
@@ -67,12 +70,7 @@ export interface DetailBarang extends BarisBarang {
 function bangunWhere(f: FilterBarang): Prisma.ProductWhereInput {
   const dan: Prisma.ProductWhereInput[] = [];
 
-  // Setiap kata harus cocok dengan salah satu dari SKU, nama, merek, atau spesifikasi (tanpa membedakan huruf).
-  for (const kata of f.q.split(/\s+/).filter(Boolean).slice(0, 5)) {
-    // Prisma tidak meng-escape % dan _ pada contains: tanpa ini, mengetik "_" atau "%" cocok dengan semua barang.
-    const cocok = { contains: kata.replace(/[\\%_]/g, "\\$&"), mode: "insensitive" as const };
-    dan.push({ OR: [{ sku: cocok }, { nama: cocok }, { merek: cocok }, { spesifikasi: cocok }] });
-  }
+  dan.push(...kondisiCari(f.q));
   if (f.kategori) dan.push({ categoryId: f.kategori });
 
   // BR-07: Habis jika stok = 0; Menipis jika 0 < stok <= minimum; Aman jika stok > minimum.
@@ -143,7 +141,7 @@ export function normalisasiSku(sku: string): string {
   return sku.trim().toUpperCase();
 }
 
-export async function buatBarang(d: DataBarangTambah, userId: number): Promise<number> {
+export async function buatBarang(d: DataBarangTambah, userId: number, gambar: string | null = null): Promise<number> {
   const sku = normalisasiSku(d.sku);
   await pastikanKategoriAda(d.categoryId);
   if (await prisma.product.findUnique({ where: { sku }, select: { id: true } })) {
@@ -165,6 +163,7 @@ export async function buatBarang(d: DataBarangTambah, userId: number): Promise<n
           hargaBeli: d.hargaBeli,
           hargaJual: d.hargaJual,
           stokMinimum: d.stokMinimum,
+          gambar,
           stok: 0,
         },
         select: { id: true },
@@ -187,8 +186,8 @@ export async function buatBarang(d: DataBarangTambah, userId: number): Promise<n
   }
 }
 
-/** Mengubah data barang tanpa menyentuh stok (FR-INV-04). Mengembalikan false bila barang tidak ada. */
-export async function ubahBarang(id: number, d: DataBarangUbah): Promise<boolean> {
+/** Mengubah data barang tanpa menyentuh stok (FR-INV-04). `gambar` undefined = pertahankan, null = hapus, string = ganti. */
+export async function ubahBarang(id: number, d: DataBarangUbah, gambar?: string | null): Promise<boolean> {
   const sku = normalisasiSku(d.sku);
   if (!(await prisma.product.findUnique({ where: { id }, select: { id: true } }))) return false;
   await pastikanKategoriAda(d.categoryId);
@@ -210,6 +209,7 @@ export async function ubahBarang(id: number, d: DataBarangUbah): Promise<boolean
         hargaBeli: d.hargaBeli,
         hargaJual: d.hargaJual,
         stokMinimum: d.stokMinimum,
+        ...(gambar !== undefined ? { gambar } : {}),
       },
     });
   } catch (e) {
@@ -267,7 +267,18 @@ export async function mutasiBarang(productId: number, halaman: number) {
     take: 20,
     include: { user: { select: { nama: true } } },
   });
-  return { items, info };
+
+  // Kolom Referensi menampilkan nomor dokumennya. Baru transaksi penjualan yang punya halaman (PO: KTA-11).
+  const idSale = items.filter((m) => m.refTipe === "sale" && m.refId !== null).map((m) => m.refId!);
+  const nomorSale = new Map<number, string>();
+  if (idSale.length > 0) {
+    const sales = await prisma.sale.findMany({ where: { id: { in: idSale } }, select: { id: true, nomor: true } });
+    for (const s of sales) nomorSale.set(s.id, s.nomor);
+  }
+  return {
+    items: items.map((m) => ({ ...m, refNomor: m.refTipe === "sale" && m.refId !== null ? nomorSale.get(m.refId) : undefined })),
+    info,
+  };
 }
 
 // ---------- Kategori ----------

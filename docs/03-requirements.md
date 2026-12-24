@@ -107,9 +107,9 @@ Ditulis sebagai pernyataan "Sistem harus ..." yang bisa diuji (Materi 5: *verifi
 | ID | Kebutuhan | P | UR | BR |
 |---|---|---|---|---|
 | FR-INV-01 | Admin harus dapat menambah, mengubah, dan menghapus kategori; kategori yang masih dipakai barang tidak dapat dihapus. | M | UR-02 | BR-14 |
-| FR-INV-02 | Admin harus dapat menambah barang dengan data: SKU, nama, kategori, merek, spesifikasi kunci, masa garansi (bulan), lokasi rak, satuan, harga beli, harga jual, stok awal, stok minimum. | M | UR-02 | BR-06, BR-12 |
-| FR-INV-03 | Sistem harus menolak data barang yang tidak valid: SKU duplikat, kolom wajib kosong, angka bukan bilangan bulat atau negatif, dan menampilkan pesan di samping kolom yang salah. | M | UR-02 | BR-06, BR-12 |
-| FR-INV-04 | Admin harus dapat mengubah data barang; formulir ubah tidak boleh mengubah stok. | M | UR-02 | BR-10 |
+| FR-INV-02 | Admin harus dapat menambah barang dengan data: SKU, nama, kategori, merek, spesifikasi kunci, masa garansi (bulan), lokasi rak, satuan, harga beli, harga jual, stok awal, stok minimum, dan gambar barang opsional (satu berkas JPG/PNG/WebP maksimal 2 MB). | M | UR-02 | BR-06, BR-12 |
+| FR-INV-03 | Sistem harus menolak data barang yang tidak valid: SKU duplikat, kolom wajib kosong, angka bukan bilangan bulat atau negatif, serta berkas gambar bukan JPG/PNG/WebP atau lebih dari 2 MB, dan menampilkan pesan di samping kolom yang salah. | M | UR-02 | BR-06, BR-12 |
+| FR-INV-04 | Admin harus dapat mengubah data barang, termasuk mengganti atau menghapus gambar barang; formulir ubah tidak boleh mengubah stok. | M | UR-02 | BR-10 |
 | FR-INV-05 | Admin harus dapat menonaktifkan dan mengaktifkan kembali barang; barang yang punya riwayat transaksi atau mutasi tidak dapat dihapus; barang nonaktif tidak muncul di halaman Kasir dan PO baru. | M | UR-02 | BR-05 |
 | FR-INV-06 | Sistem harus menampilkan daftar barang dengan pencarian (SKU, nama, merek, spesifikasi kunci), filter kategori dan status stok, pengurutan, dan paginasi. | M | UR-03 | |
 | FR-INV-07 | Sistem harus menandai status stok setiap barang: Aman, Menipis, atau Habis. | M | UR-03 | BR-07 |
@@ -236,10 +236,10 @@ Properti NFR (Materi 5): speed → NFR-PERF; ease of use → NFR-QUAL-01, NFR-QU
 | UR | FR | UC | Halaman | TC |
 |---|---|---|---|---|
 | UR-01 | FR-AUTH-01..05 | UC-01, UC-02 | P01, P16, P17 | TC-AUTH-01..08 |
-| UR-02 | FR-INV-01..05, FR-UI-02 | UC-03, UC-04 | P03, P04, P06 | TC-INV-01..06, TC-INV-11, TC-UI-03 |
+| UR-02 | FR-INV-01..05, FR-UI-02 | UC-03, UC-04 | P03, P04, P06 | TC-INV-01..06, TC-INV-11, TC-INV-15, TC-UI-03 |
 | UR-03 | FR-INV-06, FR-INV-07, FR-REP-04, FR-UI-03 | UC-05, UC-16 | P03, P05, P15 | TC-INV-07, TC-INV-08, TC-INV-14, TC-REP-04, TC-UI-04 |
 | UR-04 | FR-PUR-01..08 | UC-07..UC-10 | P08..P11 | TC-PUR-01..09 |
-| UR-05 | FR-SAL-01..08 | UC-11, UC-12 | P12, P14 | TC-SAL-01..11, TC-SAL-15, TC-SAL-16, TC-SAL-17 |
+| UR-05 | FR-SAL-01..08 | UC-11, UC-12 | P12, P14 | TC-SAL-01..11, TC-SAL-15..20 |
 | UR-06 | FR-INV-08, FR-INV-09, FR-PUR-05, FR-SAL-06, FR-SAL-10 | UC-05, UC-06, UC-09, UC-11, UC-14 | P05, P07, P11, P12, P14 | TC-INV-09, TC-INV-10, TC-INV-12, TC-INV-13, TC-PUR-04, TC-SAL-01, TC-SAL-13, TC-SAL-14 |
 | UR-07 | FR-SAL-09, FR-REP-01..03, FR-REP-05 | UC-13, UC-15, UC-16 | P02, P13, P15 | TC-SAL-12, TC-REP-01..03, TC-REP-05 |
 | UR-08 | FR-UI-01 | UC-17 | Semua | TC-UI-01, TC-UI-02 |

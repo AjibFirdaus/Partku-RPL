@@ -78,6 +78,7 @@ ID aturan dipakai saat review kode ("melanggar R-06").
 | R-18 | Pesan galat menyebut apa yang salah **dan** cara memperbaikinya. |
 | R-19 | Setiap elemen di layar punya fungsi. Elemen yang hanya menghias dihapus. |
 | R-20 | Dua tema diuji di setiap halaman. |
+| R-21 | Gambar barang hanya untuk identifikasi produk: rasio 1:1, thumbnail 40 px di daftar/Kasir, detail maksimal 12 rem, fallback ikon `image-off`; tidak ada gambar hiasan. |
 
 ---
 

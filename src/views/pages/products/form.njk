@@ -12,7 +12,7 @@
 {% if tanpaKategori %}
   {{ emptyState('Belum ada kategori. Buat kategori dulu sebelum menambah barang.', 'Buat kategori', '/kategori') }}
 {% else %}
-<form method="post" action="{{ '/barang' if mode == 'tambah' else '/barang/' ~ barang.id ~ '/ubah' }}" class="form-barang" novalidate>
+<form method="post" action="{{ '/barang' if mode == 'tambah' else '/barang/' ~ barang.id ~ '/ubah' }}" class="form-barang" enctype="multipart/form-data" novalidate>
   <input type="hidden" name="_csrf" value="{{ csrfToken }}">
 
   <fieldset class="kelompok">
@@ -22,6 +22,30 @@
     {{ selectField('categoryId', 'Kategori', kategori, nilai.categoryId, galat.categoryId, 'Pilih kategori') }}
     {{ inputField('merek', 'Merek', nilai.merek, galat.merek) }}
     {{ inputField('spesifikasi', 'Spesifikasi kunci', nilai.spesifikasi, galat.spesifikasi, {hint: 'Pisahkan dengan koma, misalnya Socket AM4, DDR4. Kasir dapat mencari lewat spesifikasi ini.'}) }}
+  </fieldset>
+
+  <fieldset class="kelompok">
+    <legend>Gambar</legend>
+    <div class="field{% if galat.gambar %} is-invalid{% endif %}">
+      <label for="f-gambar">Gambar barang (opsional)</label>
+      {% if mode == 'ubah' and barang.gambar %}
+      <div class="gambar-pratinjau" data-gambar-wadah>
+        <img src="{{ barang.gambar }}" alt="Gambar {{ barang.nama }}" class="gambar-barang" data-gambar-pratinjau>
+      </div>
+      {% else %}
+      <div class="gambar-pratinjau" data-gambar-wadah hidden>
+        <img alt="Pratinjau gambar barang" class="gambar-barang" data-gambar-pratinjau>
+      </div>
+      {% endif %}
+      <input id="f-gambar" name="gambar" type="file" accept="image/jpeg,image/png,image/webp"
+        {%- if galat.gambar %} aria-invalid="true" aria-describedby="h-f-gambar e-gambar"{% else %} aria-describedby="h-f-gambar"{% endif %}>
+      <span class="hint" id="h-f-gambar">Satu gambar, JPG/PNG/WebP, maksimal 2 MB. Gambar baru menggantikan gambar lama.</span>
+      <span class="error" id="e-gambar"{% if galat.gambar %} role="alert"{% endif %}>{{ galat.gambar or '' }}</span>
+      <span class="hint" data-gambar-info role="status" hidden></span>
+      {% if mode == 'ubah' and barang.gambar %}
+      <label class="centang"><input type="checkbox" name="hapusGambar" value="1"> Hapus gambar saat menyimpan</label>
+      {% endif %}
+    </div>
   </fieldset>
 
   <fieldset class="kelompok">

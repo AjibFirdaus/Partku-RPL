@@ -126,6 +126,7 @@ classDiagram
         +int stok
         +int stokMinimum
         +bool aktif
+        +string gambar
         +statusStok() string
     }
     class Supplier {
@@ -347,6 +348,7 @@ Semua tabel punya `createdAt` dan `updatedAt` kecuali `stock_movements` (hanya `
 | stok | Int | tidak boleh negatif (BR-01); hanya ditulis StockService; constraint `CHECK (stok >= 0)` ditambahkan di berkas migrasi SQL (buat migrasi dengan `prisma migrate dev --create-only`, tambahkan `ALTER TABLE ... ADD CONSTRAINT ... CHECK ("stok" >= 0)` di akhir berkas SQL-nya, lalu terapkan) sebagai pengaman kedua |
 | stokMinimum | Int | ≥ 0, default 0 |
 | aktif | Boolean | default true (BR-05) |
+| gambar | String? | URL relatif berkas gambar, misalnya `/uploads/products/<uuid>.jpg`; kosong berarti tanpa gambar. Berkas fisik disimpan di `public/uploads/products/` (tidak ikut git), satu gambar per barang |
 
 Indeks: `sku` (unik), `nama`, `merek`. Pencarian Kasir memakai `contains` dengan `mode: 'insensitive'` (menjadi `ILIKE`) pada `sku`, `nama`, `merek`, `spesifikasi`; cukup untuk 1.000 barang (NFR-PERF-02). Di PostgreSQL pencarian teks membedakan huruf besar dan kecil secara bawaan, jadi tanpa `mode: 'insensitive'` pencarian `am4` tidak menemukan `AM4` (diuji di TC-INV-07). Karakter `%` dan `_` harus di-escape sendiri karena Prisma tidak melakukannya; tanpa itu mengetik `_` atau `%` cocok dengan semua barang. Indeks `pg_trgm` hanya ditambahkan bila ukuran NFR-PERF-02 tidak tercapai. Pengurutan dan filter kategori memakai kolom berindeks.
 
@@ -411,10 +413,10 @@ Form HTML hanya mendukung GET dan POST, jadi aksi ubah dan hapus memakai POST ke
 | GET | `/dashboard` | Admin | P02 | FR-REP-01 |
 | GET | `/barang` | Admin, Kasir | P03 daftar | FR-INV-06, 07 |
 | GET | `/barang/tambah` | Admin | P04 form tambah | FR-INV-02 |
-| POST | `/barang` | Admin | simpan barang baru | FR-INV-02, 03 |
+| POST | `/barang` | Admin | simpan barang baru (multipart, kolom `gambar` opsional) | FR-INV-02, 03 |
 | GET | `/barang/:id` | Admin, Kasir | P05 detail dan mutasi | FR-INV-08 |
 | GET | `/barang/:id/ubah` | Admin | P04 form ubah | FR-INV-04 |
-| POST | `/barang/:id/ubah` | Admin | perbarui barang | FR-INV-04 |
+| POST | `/barang/:id/ubah` | Admin | perbarui barang, ganti/hapus gambar (multipart) | FR-INV-04 |
 | POST | `/barang/:id/status` | Admin | aktifkan atau nonaktifkan | FR-INV-05 |
 | POST | `/barang/:id/penyesuaian` | Admin | P07 sesuaikan stok | FR-INV-09 |
 | GET | `/kategori` | Admin | P06 | FR-INV-01 |
@@ -508,7 +510,9 @@ StockService.sesuaikanStok(tx, produkId, stokSistem, stokBaru, alasan, userId):
 
 **PostgreSQL dan konkurensi:** PostgreSQL mengunci per baris, jadi dua kasir yang menjual barang berbeda tidak saling menunggu, sedangkan dua kasir yang menjual barang yang sama diurutkan oleh kunci baris itu (yang kedua mendapat `count = 0` bila stok habis). Dua hal perlu diatur. (1) **Urutan kunci:** item keranjang diurutkan menurut `productId` sebelum diproses (sudah ada di pseudo-code) supaya dua transaksi tidak saling menunggu dalam lingkaran (*deadlock*). Bila tetap terjadi, PostgreSQL membatalkan salah satu transaksi dan Prisma mengembalikan galat `P2034`; ulangi satu kali. (2) **Batas waktu transaksi:** transaksi interaktif Prisma punya batas waktu bawaan; atur `maxWait` dan `timeout` secukupnya dan ubah galat kehabisan waktu menjadi pesan "Sistem sibuk, coba lagi". Perilaku ini diuji di TC-NFR-08 dan TC-NFR-13.
 
-**Pencegahan kirim ganda:** form Kasir membawa token sekali pakai (disimpan di session). Token dipakai habis saat checkout berhasil; kiriman kedua dengan token yang sama dialihkan ke nota transaksi yang sudah ada. Sisi klien juga menonaktifkan tombol Simpan setelah klik pertama (TC-SAL-16).
+**Pencegahan kirim ganda:** form Kasir membawa token sekali pakai (32 karakter heksadesimal, dibuat setiap halaman dibuka). `POST /kasir` menjalankan checkout satu kali per `(pengguna, token)` (`modules/sales/kirim-sekali.ts`); kiriman kedua dengan token yang sama, baik bersamaan (klik dua kali) maupun sesudahnya (muat ulang), dialihkan ke nota transaksi pertama dan tidak membuat transaksi baru. Kiriman yang gagal tidak menghabiskan token, jadi Kasir bisa memperbaiki keranjang lalu mengirim ulang. Peta token disimpan di memori proses, bukan di sesi: dua kiriman bersamaan dari satu sesi sama-sama membaca sesi sebelum salah satunya sempat menyimpan (lihat ADR-012). Sisi klien juga mengunci tombol Simpan setelah klik pertama (TC-SAL-16).
+
+**Catatan implementasi checkout** (`modules/sales/sales.service.ts`): (1) baris barang yang sama digabung dan diurutkan menurut `productId`; (2) stok dan status aktif dibaca lebih dulu supaya semua barang yang kurang dilaporkan sekaligus, sedangkan yang menentukan tetap update bersyarat di `StockService`; bila update itu gagal (kasir lain menjual lebih dulu), transaksi dibatalkan seluruhnya dan galatnya dilaporkan per barang; (3) nomor dokumen diambil setelah semua pemeriksaan lolos, dengan `INSERT ... ON CONFLICT ... RETURNING`; (4) urutan kunci selalu penghitung nomor lebih dulu, lalu baris barang menurut `productId`, sehingga dua checkout tidak saling menunggu dalam lingkaran; (5) nama, harga, dan masa garansi disalin ke `sale_items` (BR-04).
 
 ---
 
@@ -518,7 +522,8 @@ StockService.sesuaikanStok(tx, produkId, stokSistem, stokBaru, alasan, userId):
 |---|---|
 | Password bocor | Hash `bcryptjs` atau `argon2`; password tidak pernah dicatat di log |
 | Akses di luar peran | Middleware peran di setiap rute; pemeriksaan kepemilikan (Kasir hanya transaksi miliknya) |
-| CSRF | Token sinkron yang disimpan di sesi (`src/middleware/csrf.ts`), dikirim lewat kolom `_csrf` di semua form POST; permintaan tanpa token yang cocok ditolak 403 (ADR-011) |
+| CSRF | Token sinkron yang disimpan di sesi (`src/middleware/csrf.ts`), dikirim lewat kolom `_csrf` di semua form POST; permintaan tanpa token yang cocok ditolak 403 (ADR-011). Form barang memakai `multipart/form-data`, sehingga parser unggahan dijalankan sebelum pemeriksaan CSRF agar `_csrf` terbaca (ADR-013) |
+| Unggahan gambar | `multer` dengan `memoryStorage`, batas 2 MB dan satu berkas; tipe ditentukan dari magic bytes (JPG/PNG/WebP), nama berkas acak UUID, disimpan di `public/uploads/products/`, dan hanya path relatif yang masuk basis data; berkas baru dihapus bila penyimpanan gagal (ADR-013) |
 | XSS | *Autoescape* Nunjucks tetap aktif; filter `safe` tidak dipakai untuk input pengguna |
 | SQL injection | Prisma memakai query berparameter; `$queryRawUnsafe` dilarang, `$queryRaw` hanya dengan *template tag* |
 | Sesi dicuri | Cookie `HttpOnly` dan `SameSite=Lax` (`Secure` bila HTTPS); sesi berakhir 120 menit idle (`rolling`, diatur `SESSION_TIMEOUT_MENIT`); ID sesi diganti saat login; pengguna dibaca dari basis data di tiap permintaan sehingga akun yang dinonaktifkan langsung kehilangan akses |
@@ -591,3 +596,5 @@ Bila stack berubah, pertahankan **lapisan dan aturan §1–2**: controller tipis
 | ADR-009 | Update bersyarat atomik, bukan kunci baris, untuk stok dan perpindahan status | API Prisma tidak punya `SELECT ... FOR UPDATE`; pola ini aman di PostgreSQL pada isolasi bawaan (READ COMMITTED) | Setiap perubahan stok dan status memeriksa jumlah baris yang berubah (§8) |
 | ADR-010 | Express 5 dengan template Nunjucks sebagai server | Versi aktif dan default di npm, ekosistem terbesar, performa lebih dari cukup untuk skala toko kecil | Validasi, CSRF, dan sesi dirangkai dari paket terpisah |
 | ADR-011 | CSRF memakai token sinkron di sesi, bukan paket double-submit | Sesi sudah ada; paket double-submit (misalnya `csrf-csrf`) memakai cookie berawalan `__Host-` yang hanya jalan lewat HTTPS, sedangkan toko membuka aplikasi lewat http di jaringan lokal | Sekitar 30 baris kode sendiri di `src/middleware/csrf.ts`, diuji di auth.test.ts (TC-NFR-05b); bila nanti dipindah ke HTTPS, paket `csrf-csrf` dapat menggantikannya |
+| ADR-012 | Token kirim ganda disimpan di memori proses, bukan di sesi (menyimpang dari draf awal 05 §8) | Dua kiriman bersamaan dari satu sesi sama-sama membaca sesi sebelum salah satunya menyimpan, sehingga keduanya lolos; peta di memori proses menutup celah itu | Hanya benar untuk satu proses Node (cukup untuk satu toko, dan penyimpanan sesi juga di memori); bila aplikasi dijalankan lebih dari satu proses, kunci ini harus pindah ke basis data (kolom unik pada transaksi) |
+| ADR-013 | Gambar barang diunggah sebagai berkas lokal (`public/uploads/products/`) dengan `multer`, bukan base64 di basis data atau object storage | Satu toko, satu proses, dan kebutuhan sederhana; basis data tetap ringan dan berkas mudah dicadangkan bersama data | Backup harus menyertakan folder `public/uploads/`; tidak cocok untuk banyak instance tanpa penyimpanan bersama; dibatasi 2 MB dan divalidasi dari isi berkas untuk mengurangi risiko unggahan berbahaya |

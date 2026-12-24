@@ -14,16 +14,16 @@ export const BADGES: Record<string, Record<string, DefinisiBadge>> = {
     habis: { label: "Habis", kelas: "badge-bad", ikon: "circle-x" },
   },
   po: {
-    draft: { label: "Draft", kelas: "badge-neutral", ikon: "pencil" },
-    dipesan: { label: "Dipesan", kelas: "badge-info", ikon: "clock" },
+    draft: { label: "Draft", kelas: "badge-draft", ikon: "pencil" },
+    dipesan: { label: "Dipesan", kelas: "badge-ordered", ikon: "clock" },
     diterima: { label: "Diterima", kelas: "badge-ok", ikon: "package-check" },
-    dibatalkan: { label: "Dibatalkan", kelas: "badge-neutral", ikon: "ban" },
+    dibatalkan: { label: "Dibatalkan", kelas: "badge-canceled", ikon: "ban" },
   },
   transaksi: {
     selesai: { label: "Selesai", kelas: "badge-ok", ikon: "check" },
     void: { label: "Void", kelas: "badge-bad", ikon: "ban" },
   },
   aktif: {
-    nonaktif: { label: "Nonaktif", kelas: "badge-neutral", ikon: "eye-off" },
+    nonaktif: { label: "Nonaktif", kelas: "badge-inactive", ikon: "eye-off" },
   },
 };

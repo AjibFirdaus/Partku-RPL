@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { ROLE } from "../../config/constants.js";
 import { GalatValidasi } from "../../lib/galat.js";
+import { hapusGambar, periksaGambar, simpanGambar } from "../../lib/gambar.js";
 import { buatUrl } from "../../lib/paginasi.js";
 import { petaGalat } from "../../lib/validasi.js";
 import { penggunaDari } from "../../middleware/auth.js";
@@ -90,7 +91,12 @@ export async function daftar(req: Request, res: Response): Promise<void> {
 async function renderForm(
   res: Response,
   status: number,
-  o: { mode: "tambah" | "ubah"; nilai: Record<string, string>; galat?: Record<string, string>; barang?: { id: number; sku: string; nama: string; stok: number } },
+  o: {
+    mode: "tambah" | "ubah";
+    nilai: Record<string, string>;
+    galat?: Record<string, string>;
+    barang?: { id: number; sku: string; nama: string; stok: number; gambar?: string | null };
+  },
 ): Promise<void> {
   const kategori = await semuaKategori();
   res.status(status).render("pages/products/form", {
@@ -114,12 +120,25 @@ export async function formTambah(_req: Request, res: Response): Promise<void> {
 
 export async function simpanBarang(req: Request, res: Response): Promise<void> {
   const nilai = nilaiForm(req, BIDANG_BARANG);
+  const galatUnggah = typeof res.locals.galatUnggah === "string" ? res.locals.galatUnggah : undefined;
   const hasil = skemaBarangTambah.safeParse(bodyDari(req));
-  if (!hasil.success) return renderForm(res, 400, { mode: "tambah", nilai, galat: petaGalat(hasil.error) });
+  if (!hasil.success) {
+    const galat = petaGalat(hasil.error);
+    if (galatUnggah) galat.gambar = galatUnggah;
+    return renderForm(res, 400, { mode: "tambah", nilai, galat });
+  }
+  if (galatUnggah) return renderForm(res, 400, { mode: "tambah", nilai, galat: { gambar: galatUnggah } });
 
+  let gambar: string | null = null;
   try {
-    await buatBarang(hasil.data, penggunaDari(res)!.id);
+    if (req.file) {
+      const ext = periksaGambar(req.file.buffer);
+      gambar = await simpanGambar(req.file.buffer, ext);
+    }
+    await buatBarang(hasil.data, penggunaDari(res)!.id, gambar);
   } catch (e) {
+    // Berkas yang baru ditulis tidak boleh tertinggal bila barang gagal disimpan.
+    await hapusGambar(gambar);
     if (e instanceof GalatValidasi) return renderForm(res, 400, { mode: "tambah", nilai, galat: e.bidang });
     throw e;
   }
@@ -135,7 +154,7 @@ export async function formUbah(req: Request, res: Response): Promise<void> {
     lokasiRak: b.lokasiRak ?? "", garansiBulan: String(b.garansiBulan), hargaBeli: String(b.hargaBeli),
     hargaJual: String(b.hargaJual), stokMinimum: String(b.stokMinimum),
   };
-  await renderForm(res, 200, { mode: "ubah", nilai, barang: { id: b.id, sku: b.sku, nama: b.nama, stok: b.stok } });
+  await renderForm(res, 200, { mode: "ubah", nilai, barang: { id: b.id, sku: b.sku, nama: b.nama, stok: b.stok, gambar: b.gambar } });
 }
 
 export async function simpanUbah(req: Request, res: Response): Promise<void> {
@@ -144,17 +163,33 @@ export async function simpanUbah(req: Request, res: Response): Promise<void> {
   if (!lama) return renderGalat(res, 404);
 
   const nilai = nilaiForm(req, BIDANG_BARANG);
-  const barang = { id: lama.id, sku: lama.sku, nama: lama.nama, stok: lama.stok };
+  const barang = { id: lama.id, sku: lama.sku, nama: lama.nama, stok: lama.stok, gambar: lama.gambar };
+  const data = bodyDari(req);
+  const hapusGambarLama = data.hapusGambar === "1";
+  const galatUnggah = typeof res.locals.galatUnggah === "string" ? res.locals.galatUnggah : undefined;
   // Kolom stok pada kiriman diabaikan: skema ubah tidak memuatnya (FR-INV-04).
-  const hasil = skemaBarangUbah.safeParse(bodyDari(req));
-  if (!hasil.success) return renderForm(res, 400, { mode: "ubah", nilai, galat: petaGalat(hasil.error), barang });
+  const hasil = skemaBarangUbah.safeParse(data);
+  if (!hasil.success) {
+    const galat = petaGalat(hasil.error);
+    if (galatUnggah) galat.gambar = galatUnggah;
+    return renderForm(res, 400, { mode: "ubah", nilai, galat, barang });
+  }
+  if (galatUnggah) return renderForm(res, 400, { mode: "ubah", nilai, galat: { gambar: galatUnggah }, barang });
 
+  let gambarBaru: string | null = null;
   try {
-    await ubahBarang(id, hasil.data);
+    if (req.file) {
+      const ext = periksaGambar(req.file.buffer);
+      gambarBaru = await simpanGambar(req.file.buffer, ext);
+    }
+    // undefined = pertahankan gambar lama; null = hapus; string = ganti dengan berkas baru.
+    await ubahBarang(id, hasil.data, gambarBaru ?? (hapusGambarLama ? null : undefined));
   } catch (e) {
+    await hapusGambar(gambarBaru);
     if (e instanceof GalatValidasi) return renderForm(res, 400, { mode: "ubah", nilai, galat: e.bidang, barang });
     throw e;
   }
+  if (gambarBaru || hapusGambarLama) await hapusGambar(lama.gambar);
   setFlash(req, "ok", "Barang diperbarui.");
   res.redirect("/barang");
 }
