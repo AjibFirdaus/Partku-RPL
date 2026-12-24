@@ -348,7 +348,7 @@ Semua tabel punya `createdAt` dan `updatedAt` kecuali `stock_movements` (hanya `
 | stokMinimum | Int | ≥ 0, default 0 |
 | aktif | Boolean | default true (BR-05) |
 
-Indeks: `sku` (unik), `nama`, `merek`. Pencarian Kasir memakai `contains` dengan `mode: 'insensitive'` (menjadi `ILIKE`) pada `sku`, `nama`, `merek`, `spesifikasi`; cukup untuk 1.000 barang (NFR-PERF-02). Di PostgreSQL pencarian teks membedakan huruf besar dan kecil secara bawaan, jadi tanpa `mode: 'insensitive'` pencarian `am4` tidak menemukan `AM4` (diuji di TC-INV-07). Indeks `pg_trgm` hanya ditambahkan bila ukuran NFR-PERF-02 tidak tercapai. Pengurutan dan filter kategori memakai kolom berindeks.
+Indeks: `sku` (unik), `nama`, `merek`. Pencarian Kasir memakai `contains` dengan `mode: 'insensitive'` (menjadi `ILIKE`) pada `sku`, `nama`, `merek`, `spesifikasi`; cukup untuk 1.000 barang (NFR-PERF-02). Di PostgreSQL pencarian teks membedakan huruf besar dan kecil secara bawaan, jadi tanpa `mode: 'insensitive'` pencarian `am4` tidak menemukan `AM4` (diuji di TC-INV-07). Karakter `%` dan `_` harus di-escape sendiri karena Prisma tidak melakukannya; tanpa itu mengetik `_` atau `%` cocok dengan semua barang. Indeks `pg_trgm` hanya ditambahkan bila ukuran NFR-PERF-02 tidak tercapai. Pengurutan dan filter kategori memakai kolom berindeks.
 
 **suppliers**: `id`, `nama`, `kontak?`, `telepon?`, `alamat?`, `aktif`.
 
@@ -493,6 +493,18 @@ PurchaseService.terima(poId, adminId):
 ```
 
 Void memakai pola yang sama: `updateMany where status = 'selesai'` ke `void`, lalu `tambahStok` untuk tiap item.
+
+Stok awal: barang dibuat dengan stok 0, lalu `StockService.tambahStok` dengan jenis `stok_awal` mencatat mutasinya dalam transaksi yang sama (UC-04, BR-10); dengan begitu `products.stok` tetap hanya ditulis StockService.
+
+```text
+StockService.sesuaikanStok(tx, produkId, stokSistem, stokBaru, alasan, userId):
+  tolak bila stokBaru == stokSistem                       # SelisihNol
+  hasil = tx.product.updateMany(
+            where: { id: produkId, stok: stokSistem },    # stok yang dilihat Admin
+            data:  { stok: stokBaru })
+  jika hasil.count == 0 -> galat StokBerubah(stokSekarang) # ada penjualan atau pembelian di tengah
+  buat StockMovement('penyesuaian', stokBaru - stokSistem, stokSistem, stokBaru, catatan = alasan)
+```
 
 **PostgreSQL dan konkurensi:** PostgreSQL mengunci per baris, jadi dua kasir yang menjual barang berbeda tidak saling menunggu, sedangkan dua kasir yang menjual barang yang sama diurutkan oleh kunci baris itu (yang kedua mendapat `count = 0` bila stok habis). Dua hal perlu diatur. (1) **Urutan kunci:** item keranjang diurutkan menurut `productId` sebelum diproses (sudah ada di pseudo-code) supaya dua transaksi tidak saling menunggu dalam lingkaran (*deadlock*). Bila tetap terjadi, PostgreSQL membatalkan salah satu transaksi dan Prisma mengembalikan galat `P2034`; ulangi satu kali. (2) **Batas waktu transaksi:** transaksi interaktif Prisma punya batas waktu bawaan; atur `maxWait` dan `timeout` secukupnya dan ubah galat kehabisan waktu menjadi pesan "Sistem sibuk, coba lagi". Perilaku ini diuji di TC-NFR-08 dan TC-NFR-13.
 

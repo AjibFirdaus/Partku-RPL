@@ -59,4 +59,10 @@
       </main>
     </div>
   </div>
+  {# Hasil singkat setelah aksi (toast): tertutup sendiri 4 detik, tidak untuk galat yang harus dibaca (06 §7). #}
+  {% if flash %}
+  <div class="toast alert alert-{{ flash.jenis }}" role="{{ 'alert' if flash.jenis == 'bad' else 'status' }}" data-toast>
+    {{ icon('circle-x' if flash.jenis == 'bad' else ('triangle-alert' if flash.jenis == 'warn' else 'circle-check')) }}<span>{{ flash.teks }}</span>
+  </div>
+  {% endif %}
 {% endblock %}

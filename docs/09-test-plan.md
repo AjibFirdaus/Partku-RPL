@@ -101,12 +101,14 @@ Dokumen ini adalah sumber untuk bagian **deskripsi pengujian** di laporan (artef
 | TC-INV-04 | FR-INV-04, BR-10 | Ubah nama dan harga barang; lihat stok dan mutasi | Data berubah; stok dan jumlah mutasi tidak berubah | |
 | TC-INV-05 | FR-INV-05, BR-05 | Nonaktifkan MSE-OP-009; buka halaman Kasir dan form PO | Tidak muncul di Kasir dan PO baru; tetap tampil di daftar barang (badge Nonaktif) dan di riwayat | |
 | TC-INV-06 | FR-INV-05, NFR-SAFE-01 | Coba menghapus barang yang punya transaksi (lewat UI dan permintaan langsung) | Ditolak; tidak ada data hilang | |
-| TC-INV-07 | FR-INV-06 | Cari `am4` dan `AM4`, `kingston`, `tps-4`, `ssd`; filter kategori Pendingin; filter status Menipis | Hasil sesuai; pencarian tidak membedakan huruf besar-kecil; filter bisa digabung | |
+| TC-INV-07 | FR-INV-06 | Cari `am4` dan `AM4`, `kingston`, `tps-4`, `ssd`, dua kata (`ryzen am4`), serta `%` dan `_`; filter kategori Pendingin; filter status Menipis | Hasil sesuai; pencarian tidak membedakan huruf besar-kecil; semua kata harus cocok; `%` dan `_` dicari sebagai karakter biasa; filter bisa digabung | |
 | TC-INV-08 | FR-INV-07, BR-07 | Atur stok: 9 (min 8), 8, 1, 0 pada satu barang | Aman, Menipis (batas: stok = min), Menipis, Habis | |
 | TC-INV-09 | FR-INV-09, BR-10 | Sesuaikan stok FAN-12-008 dari 24 ke 22 dengan alasan "rusak" | Stok 22; mutasi `penyesuaian` −2 dengan alasan, pelaku, waktu | |
 | TC-INV-10 | FR-INV-09 | Sesuaikan tanpa alasan; ke −1 | Ditolak dengan pesan | |
 | TC-INV-11 | FR-INV-01, BR-14 | Hapus kategori yang dipakai; hapus kategori kosong | Pertama ditolak (tombol nonaktif dengan alasan); kedua berhasil setelah konfirmasi | |
 | TC-INV-12 | FR-INV-08, BR-10 | Buka detail FAN-12-008 setelah ada penjualan, penyesuaian, dan penerimaan PO | Tabel mutasi terbaru di atas; kolom waktu, jenis, perubahan (bertanda + atau −), stok sebelum dan sesudah, referensi tertaut, pelaku; keadaan kosong tampil untuk barang tanpa mutasi | |
+| TC-INV-13 | FR-INV-09, BR-01 | Admin membuka penyesuaian stok (stok sistem 24); sebelum disimpan stok turun menjadi 20 karena penjualan; Admin menyimpan hasil hitung 22 | Ditolak dengan pesan "Stok barang berubah menjadi 20 sejak halaman dibuka..."; stok tetap 20; tidak ada mutasi baru | |
+| TC-INV-14 | FR-AUTH-03, NFR-SEC-02 | Login `kasir1` (harga beli barang 123.456): buka daftar dan detail barang; coba alamat tambah, ubah, kategori, dan kirim form perubahan langsung | Harga beli tidak ada di halaman maupun kolom tabel; tidak ada tombol Tambah, Ubah, Sesuaikan, Nonaktifkan; semua alamat perubahan 403 dan data tidak berubah | |
 
 **Purchasing (PUR)**
 
@@ -178,7 +180,7 @@ Dokumen ini adalah sumber untuk bagian **deskripsi pengujian** di laporan (artef
 | TC-NFR-09 | NFR-SAFE-02 | Kembalikan data awal dengan `npm run db:reset` (`prisma migrate reset` lalu `prisma db seed`) di mesin bersih | Aplikasi berjalan dengan data seed lengkap (12 barang, 2 supplier, 2 pengguna); `migrate reset` saja tidak mengisi data | |
 | TC-NFR-10 | NFR-SEC-04 | Biarkan sesi tanpa aktivitas lewat batas (atur batas pendek saat uji) | Sesi berakhir; diarahkan ke login | |
 | TC-NFR-11 | NFR-EXT-02 | Jalankan alur demo di Chrome, Edge, Firefox | Berfungsi sama di ketiganya | |
-| TC-NFR-12 | NFR-QUAL-02, ADR-002 | Tinjauan kode: cari semua pemakaian `decrement` dan `increment` pada stok (`grep -rn "decrement" src \| grep -v stock.service`) | Hanya `StockService` yang menulis stok; controller tidak berisi aturan bisnis | |
+| TC-NFR-12 | NFR-QUAL-02, ADR-002 | Tinjauan kode: cari semua pemakaian `decrement` dan `increment` pada stok (`grep -rn "decrement" src --exclude-dir=generated \| grep -v stock.service`) | Hanya `StockService` yang menulis stok; controller tidak berisi aturan bisnis | |
 | TC-NFR-13 | NFR-QUAL-03, BR-08 | `kasir1` dan `kasir2` menjual barang berbeda (stok cukup) hampir bersamaan; ulangi 20 kali dengan skrip | Semua transaksi berhasil; tidak ada nomor transaksi kembar; tidak ada galat 500 atau transaksi yang menggantung | |
 
 ---

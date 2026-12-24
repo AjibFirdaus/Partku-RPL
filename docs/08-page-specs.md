@@ -115,14 +115,15 @@ Wireframe teks di bawah hanya menunjukkan **susunan dan isi**, bukan tampilan ak
 | CLR-TW-006    CPU cooler tower         C-02     0   Rp 230.000   Habis   Lihat|
 |               Deepcool, Socket AM4, AM5, LGA1700                          |
 +--------------------------------------------------------------------------+
-| Menampilkan 1–10 dari 12                              Sebelumnya  Berikutnya|
+| Menampilkan 1–12 dari 12                              Sebelumnya  Berikutnya|
 +--------------------------------------------------------------------------+
 ```
 
 - SKU memakai `.kode`. Merek dan spesifikasi kunci tampil sebagai baris kedua redup di bawah nama, dipisah koma.
-- Kolom Stok dan Harga jual rata kanan. Satuan tertulis di header ("Stok (pcs)").
-- Pencarian jalan saat mengetik (jeda 300 ms) dan juga cocok dengan spesifikasi kunci (misalnya `AM4`).
+- Kolom Stok, Harga beli (hanya Admin), dan Harga jual rata kanan. Satuan tertulis di header ("Stok (pcs)"). 20 baris per halaman (06 §7).
+- Pencarian jalan saat mengetik (jeda 300 ms) dan juga cocok dengan spesifikasi kunci (misalnya `AM4`). Beberapa kata harus cocok semuanya; `%` dan `_` dicari apa adanya. Filter: kategori dan status (Aman, Menipis, Habis, Nonaktif).
 - Aksi per baris: **Lihat** (semua), **Ubah** (Admin). Barang nonaktif tampil redup dengan badge Nonaktif, dapat difilter.
+- Filter status stok: Semua, Aman, Menipis, Habis, dan Nonaktif. Admin juga melihat kolom Harga beli (disembunyikan di layar sempit seperti kolom Rak). Pencarian beberapa kata harus cocok semuanya (misalnya `ryzen am4`); karakter `%` dan `_` dicari apa adanya. 20 baris per halaman (06 §7), jadi wireframe "1–10 dari 12" di atas hanya contoh.
 - Urut default: nama A–Z. Header Stok, Nama, Harga jual bisa diurutkan.
 - Kasir tidak melihat tombol Tambah barang, kolom Harga beli, dan aksi Ubah.
 
@@ -146,7 +147,7 @@ Wireframe teks di bawah hanya menunjukkan **susunan dan isi**, bukan tampilan ak
 | | Nama barang | Ya | Maksimal 150 karakter |
 | | Kategori | Ya | Dipilih dari daftar |
 | | Merek | Ya | Maksimal 60 karakter |
-| | Spesifikasi kunci | Tidak | Teks bebas, petunjuk: "Pisahkan dengan koma, misalnya Socket AM4, DDR4" |
+| | Spesifikasi kunci | Tidak | Teks bebas, maksimal 255 karakter, petunjuk: "Pisahkan dengan koma, misalnya Socket AM4, DDR4" |
 | Penyimpanan | Lokasi rak | Tidak | Maksimal 20 karakter |
 | | Masa garansi (bulan) | Tidak | Bilangan bulat ≥ 0, default 0; petunjuk: "0 berarti tanpa garansi" |
 | Harga | Harga beli | Ya | Bilangan bulat ≥ 0 (BR-12) |
@@ -181,6 +182,7 @@ Wireframe teks di bawah hanya menunjukkan **susunan dan isi**, bukan tampilan ak
 - Perubahan positif dan negatif diberi tanda `+` dan `−`, rata kanan. Tidak hanya warna.
 - Referensi adalah tautan ke P14 atau P11.
 - **Keadaan kosong:** "Belum ada perubahan stok untuk barang ini."
+- Barang nonaktif: tombol Sesuaikan stok diganti **Aktifkan**, karena penyesuaian hanya untuk barang aktif (UC-06). Tombol Nonaktifkan membuka dialog konfirmasi dengan fokus awal di Batal; Aktifkan langsung diproses.
 
 ---
 
@@ -203,7 +205,7 @@ Tabel: Nama kategori, Jumlah barang, Aksi (Ubah, Hapus). Tambah dan ubah lewat d
 | Peran | Admin |
 | FR / UC | FR-INV-09 / UC-06 |
 
-Isi dialog: Stok di sistem (hanya baca), **Stok hasil hitung** (angka), Selisih (dihitung langsung, tampil dengan tanda), **Alasan** (wajib). Tombol **Sesuaikan stok** membuka konfirmasi: "Stok berubah dari 7 menjadi 5 (selisih −2). Lanjutkan?"
+Isi dialog: Stok di sistem (hanya baca), **Stok hasil hitung** (angka), Selisih (dihitung langsung, tampil dengan tanda), **Alasan** (wajib). Tombol **Sesuaikan stok** membuka konfirmasi: "Stok berubah dari 7 menjadi 5 (selisih −2). Lanjutkan?" Stok di sistem yang dilihat pengguna ikut terkirim; bila stok berubah sebelum disimpan (misalnya ada penjualan), penyesuaian ditolak dengan pesan "Stok barang berubah menjadi N sejak halaman dibuka. Hitung ulang, lalu coba lagi." Selisih nol ditolak. Barang nonaktif tidak dapat disesuaikan (UC-06).
 
 ---
 

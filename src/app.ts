@@ -18,6 +18,8 @@ import { sesi } from "./middleware/session.js";
 import { shellLocals } from "./middleware/shell.js";
 import { buatAuthRoutes } from "./modules/auth/auth.routes.js";
 import { devRoutes } from "./modules/dev/dev.routes.js";
+import { bacaFlash } from "./middleware/flash.js";
+import { inventoryRoutes } from "./modules/inventory/inventory.routes.js";
 import { dashboardRoutes } from "./modules/reports/dashboard.routes.js";
 import { kasirRoutes } from "./modules/sales/kasir.routes.js";
 
@@ -89,6 +91,7 @@ export function createApp({ batasLogin = 5 }: OpsiApp = {}) {
   app.use(sesi());
   app.use(muatPengguna);
   app.use(shellLocals);
+  app.use(bacaFlash);
 
   app.get("/", (_req, res) => {
     const pengguna = penggunaDari(res);
@@ -104,6 +107,7 @@ export function createApp({ batasLogin = 5 }: OpsiApp = {}) {
   app.use(batasiPerPeran);
 
   app.use(dashboardRoutes);
+  app.use(inventoryRoutes);
   app.use(kasirRoutes);
   if (env.NODE_ENV !== "production") app.use(devRoutes);
 

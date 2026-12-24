@@ -1,0 +1,136 @@
+{% extends "layouts/base.njk" %}
+{% from "components/macros.njk" import badge, kode, alert, paginasi, inputField %}
+
+{% block head %}
+<script src="/js/dialog.js" defer></script>
+<script src="/js/barang-detail.js" defer></script>
+{% endblock %}
+
+{% set jenisLabel = {'stok_awal': 'Stok awal', 'pembelian': 'Pembelian', 'penjualan': 'Penjualan', 'void': 'Void', 'penyesuaian': 'Penyesuaian'} %}
+
+{# P05 Detail barang dan riwayat mutasi; P07 Penyesuaian stok sebagai dialog (08-page-specs.md). #}
+{% block content %}
+<div class="page-header">
+  <div class="judul-detail">
+    {{ kode(b.sku) }}
+    <h1>{{ b.nama }}</h1>
+    {{ badge('stok', b.statusStok) }}
+    {% if not b.aktif %}{{ badge('aktif', 'nonaktif') }}{% endif %}
+  </div>
+  {% if admin %}
+  <div class="cluster">
+    {% if b.aktif %}
+    <button type="button" class="btn btn-primary" data-dialog-buka="dialog-sesuaikan">Sesuaikan stok</button>
+    {% else %}
+    <form method="post" action="/barang/{{ b.id }}/status">
+      <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+      <input type="hidden" name="aktif" value="1">
+      <button type="submit" class="btn btn-primary">Aktifkan</button>
+    </form>
+    {% endif %}
+    <a class="btn btn-secondary" href="/barang/{{ b.id }}/ubah">Ubah</a>
+    {% if b.aktif %}<button type="button" class="btn btn-secondary" data-dialog-buka="dialog-nonaktif">Nonaktifkan</button>{% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<dl class="ringkasan">
+  <div><dt>Stok</dt><dd>{{ b.stok | angka }} {{ b.satuan }}</dd></div>
+  <div><dt>Stok minimum</dt><dd>{{ b.stokMinimum | angka }} {{ b.satuan }}</dd></div>
+  <div><dt>Kategori</dt><dd>{{ b.category.nama }}</dd></div>
+  <div><dt>Merek</dt><dd>{{ b.merek }}</dd></div>
+  <div><dt>Spesifikasi kunci</dt><dd>{{ b.spesifikasi or '-' }}</dd></div>
+  <div><dt>Masa garansi</dt><dd>{% if b.garansiBulan > 0 %}{{ b.garansiBulan }} bulan{% else %}Tanpa garansi{% endif %}</dd></div>
+  <div><dt>Lokasi rak</dt><dd>{{ b.lokasiRak or '-' }}</dd></div>
+  <div><dt>Harga jual</dt><dd>{{ b.hargaJual | rupiah }}</dd></div>
+  {% if admin %}<div><dt>Harga beli</dt><dd>{{ b.hargaBeli | rupiah }}</dd></div>{% endif %}
+</dl>
+
+<section class="section">
+  <h2>Riwayat mutasi stok</h2>
+  {% if mutasi.length == 0 %}
+  <div class="empty-state"><p>Belum ada perubahan stok untuk barang ini.</p></div>
+  {% else %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Waktu</th>
+          <th scope="col">Jenis</th>
+          <th scope="col" class="num">Perubahan</th>
+          <th scope="col" class="num">Stok sebelum</th>
+          <th scope="col" class="num">Stok sesudah</th>
+          <th scope="col">Referensi</th>
+          <th scope="col">Oleh</th>
+          <th scope="col">Catatan</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in mutasi %}
+        <tr>
+          <td>{{ m.createdAt | tanggalJam }}</td>
+          <td>{{ jenisLabel[m.jenis] or m.jenis }}</td>
+          <td class="num">{{ '+' if m.perubahan > 0 else '−' }}{{ m.perubahan | abs | angka }}</td>
+          <td class="num">{{ m.stokSebelum | angka }}</td>
+          <td class="num">{{ m.stokSesudah | angka }}</td>
+          {# TODO (KTA-07, KTA-11): tautkan ke nota (P14) atau PO (P11) bila refTipe terisi. #}
+          <td>{% if m.refId %}{{ kode(m.refTipe ~ ' #' ~ m.refId) }}{% endif %}</td>
+          <td>{{ m.user.nama }}</td>
+          <td>{{ m.catatan }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ paginasi(info, urlSebelumnya, urlBerikutnya) }}
+  {% endif %}
+</section>
+
+{% if admin and b.aktif %}
+<dialog class="dialog" id="dialog-sesuaikan" aria-labelledby="judul-sesuaikan"{% if bukaSesuaikan %} data-buka-saat-muat{% endif %}>
+  <form method="post" action="/barang/{{ b.id }}/penyesuaian" data-penyesuaian>
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <input type="hidden" name="stokSistem" value="{{ b.stok }}">
+
+    <div data-langkah="isi">
+      <h2 id="judul-sesuaikan">Sesuaikan stok</h2>
+      <p class="text-muted">{{ b.nama }}. Isi stok hasil hitung fisik di rak.</p>
+      {% if galatSesuai._umum %}{{ alert('bad', galatSesuai._umum) }}{% endif %}
+      <div class="field">
+        <span class="label-teks">Stok di sistem</span>
+        <p class="nilai-baca">{{ b.stok | angka }} {{ b.satuan }}</p>
+      </div>
+      {{ inputField('stokBaru', 'Stok hasil hitung', nilaiSesuai.stokBaru, galatSesuai.stokBaru, {id: 'sesuai-stokBaru', inputmode: 'numeric', autofocus: true}) }}
+      <p class="selisih">Selisih: <strong data-selisih>-</strong></p>
+      {{ inputField('alasan', 'Alasan', nilaiSesuai.alasan, galatSesuai.alasan, {id: 'sesuai-alasan', hint: 'Wajib diisi, misalnya rusak saat bongkar.'}) }}
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-dialog-tutup>Batal</button>
+        <button type="button" class="btn btn-primary" data-lanjut>Sesuaikan stok</button>
+      </div>
+    </div>
+
+    <div data-langkah="konfirmasi" hidden>
+      <h2>Sesuaikan stok {{ b.nama }}?</h2>
+      <p data-konfirmasi-teks></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-kembali>Batal</button>
+        <button type="submit" class="btn btn-primary">Lanjutkan</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="dialog-nonaktif" aria-labelledby="judul-nonaktif">
+  <form method="post" action="/barang/{{ b.id }}/status">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <input type="hidden" name="aktif" value="0">
+    <h2 id="judul-nonaktif">Nonaktifkan {{ b.nama }}?</h2>
+    <p>Barang tidak akan muncul di Kasir. Riwayatnya tetap tersimpan.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-dialog-tutup autofocus>Batal</button>
+      <button type="submit" class="btn btn-danger">Nonaktifkan</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

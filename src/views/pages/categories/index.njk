@@ -1,0 +1,86 @@
+{% extends "layouts/base.njk" %}
+{% from "components/macros.njk" import inputField %}
+
+{% block head %}<script src="/js/dialog.js" defer></script>{% endblock %}
+
+{# P06 Kategori: tabel dengan nama dan jumlah barang; tambah dan ubah lewat dialog satu kolom (08-page-specs.md). #}
+{% block content %}
+<div class="page-header">
+  <h1>Kategori</h1>
+  <button type="button" class="btn btn-primary" data-dialog-buka="dialog-tambah">Tambah kategori</button>
+</div>
+
+{% if kategori.length == 0 %}
+<div class="empty-state">
+  <p>Belum ada kategori. Buat kategori pertama supaya barang bisa dikelompokkan.</p>
+  <button type="button" class="btn btn-secondary" data-dialog-buka="dialog-tambah">Tambah kategori</button>
+</div>
+{% else %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">Nama kategori</th>
+        <th scope="col" class="num">Jumlah barang</th>
+        <th scope="col"><span class="sr-only">Aksi</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for k in kategori %}
+      <tr>
+        <td>{{ k.nama }}</td>
+        <td class="num">{{ k.jumlahBarang | angka }}</td>
+        <td class="aksi">
+          <button type="button" class="btn btn-ghost" data-dialog-buka="dialog-ubah"
+            data-aksi-form="/kategori/{{ k.id }}/ubah" data-nilai-nama="{{ k.nama }}" aria-label="Ubah kategori {{ k.nama }}">Ubah</button>
+          {% if k.jumlahBarang > 0 %}
+          <button type="button" class="btn btn-ghost" disabled aria-label="Hapus kategori {{ k.nama }} (tidak tersedia)">Hapus</button>
+          <span class="cell-sub">Dipakai {{ k.jumlahBarang }} barang</span>
+          {% else %}
+          <button type="button" class="btn btn-ghost" data-dialog-buka="dialog-hapus"
+            data-aksi-form="/kategori/{{ k.id }}/hapus" data-teks-nama="{{ k.nama }}" aria-label="Hapus kategori {{ k.nama }}">Hapus</button>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<dialog class="dialog" id="dialog-tambah" aria-labelledby="judul-tambah"{% if dialogBuka == 'dialog-tambah' %} data-buka-saat-muat{% endif %}>
+  <form method="post" action="/kategori">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <h2 id="judul-tambah">Tambah kategori</h2>
+    {{ inputField('nama', 'Nama kategori', nilaiNama if dialogBuka == 'dialog-tambah' else '', galatNama if dialogBuka == 'dialog-tambah' else '', {id: 'tambah-nama', autofocus: true}) }}
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-dialog-tutup>Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan kategori</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="dialog-ubah" aria-labelledby="judul-ubah"{% if dialogBuka == 'dialog-ubah' %} data-buka-saat-muat{% endif %}>
+  <form method="post" action="{{ '/kategori/' ~ ubahId ~ '/ubah' if dialogBuka == 'dialog-ubah' else '' }}">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <h2 id="judul-ubah">Ubah kategori</h2>
+    {{ inputField('nama', 'Nama kategori', nilaiNama if dialogBuka == 'dialog-ubah' else '', galatNama if dialogBuka == 'dialog-ubah' else '', {id: 'ubah-nama', autofocus: true}) }}
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-dialog-tutup>Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan kategori</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="dialog-hapus" aria-labelledby="judul-hapus">
+  <form method="post" action="">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <h2 id="judul-hapus">Hapus kategori <span data-teks="nama"></span>?</h2>
+    <p>Kategori yang tidak dipakai barang akan dihapus dan tidak bisa dikembalikan.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-dialog-tutup autofocus>Batal</button>
+      <button type="submit" class="btn btn-danger">Hapus kategori</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

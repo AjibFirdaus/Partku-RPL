@@ -1,0 +1,44 @@
+{% extends "layouts/base.njk" %}
+
+{% block head %}
+<script src="/js/dialog.js" defer></script>
+<script src="/js/daftar.js" defer></script>
+{% endblock %}
+
+{# P03 Daftar barang (08-page-specs.md). Kasir hanya melihat: tanpa Tambah barang, harga beli, dan Ubah. #}
+{% block content %}
+<div class="page-header">
+  <h1>Barang</h1>
+  {% if admin %}
+  <div class="cluster">
+    <a class="btn btn-secondary" href="/kategori">Kelola kategori</a>
+    <a class="btn btn-primary" href="/barang/tambah">Tambah barang</a>
+  </div>
+  {% endif %}
+</div>
+
+<form class="toolbar" method="get" action="/barang" role="search" id="form-cari">
+  <div class="search">
+    {{ icon('search') }}
+    <input type="search" name="q" value="{{ filter.q }}" placeholder="Cari SKU, nama, merek, atau spesifikasi" aria-label="Cari barang" autocomplete="off">
+  </div>
+  <select name="kategori" aria-label="Kategori">
+    <option value="">Semua kategori</option>
+    {% for k in kategori %}<option value="{{ k.id }}"{% if filter.kategori == k.id %} selected{% endif %}>{{ k.nama }}</option>{% endfor %}
+  </select>
+  <select name="status" aria-label="Status stok">
+    <option value="">Semua status</option>
+    <option value="aman"{% if filter.status == 'aman' %} selected{% endif %}>Aman</option>
+    <option value="menipis"{% if filter.status == 'menipis' %} selected{% endif %}>Menipis</option>
+    <option value="habis"{% if filter.status == 'habis' %} selected{% endif %}>Habis</option>
+    <option value="nonaktif"{% if filter.status == 'nonaktif' %} selected{% endif %}>Nonaktif</option>
+  </select>
+  <input type="hidden" name="urut" value="{{ filter.urut }}">
+  <input type="hidden" name="arah" value="{{ filter.arah }}">
+  <button type="submit" class="btn btn-secondary">Cari</button>
+</form>
+
+<div id="hasil" aria-live="polite">
+  {% include "pages/products/_hasil.njk" %}
+</div>
+{% endblock %}

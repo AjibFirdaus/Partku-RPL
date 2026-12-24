@@ -44,6 +44,12 @@
     });
   }
 
+  // Toast hasil singkat: tertutup sendiri setelah 4 detik, kecuali galat yang harus dibaca.
+  var toast = document.querySelector('[data-toast]');
+  if (toast && !toast.classList.contains('alert-bad')) {
+    setTimeout(function () { toast.remove(); }, 4000);
+  }
+
   var muatUlang = document.querySelector('[data-reload]');
   if (muatUlang) muatUlang.addEventListener('click', function () { location.reload(); });
 })();

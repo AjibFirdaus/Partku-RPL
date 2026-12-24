@@ -1,0 +1,48 @@
+{% from "components/macros.njk" import badge, kode, emptyState, paginasi, thUrut %}
+
+{% if barang.length == 0 %}
+  {% if filter.q %}
+  <div class="empty-state"><p>Barang untuk '{{ filter.q }}' tidak ditemukan. Coba kata lain, misalnya merek atau kode.</p></div>
+  {% elif adaFilter %}
+  <div class="empty-state"><p>Tidak ada barang yang cocok dengan filter ini. Ubah kategori atau status, lalu coba lagi.</p></div>
+  {% elif admin %}
+  {{ emptyState('Belum ada barang. Tambahkan barang pertama untuk mulai mencatat stok.', 'Tambah barang', '/barang/tambah') }}
+  {% else %}
+  <div class="empty-state"><p>Belum ada barang. Admin perlu menambahkan barang lebih dulu.</p></div>
+  {% endif %}
+{% else %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">SKU</th>
+        {{ thUrut('Nama barang', urutNama, '') }}
+        <th scope="col" class="hide-narrow">Rak</th>
+        {{ thUrut('Stok (pcs)', urutStok, 'num') }}
+        {% if admin %}<th scope="col" class="num hide-narrow">Harga beli</th>{% endif %}
+        {{ thUrut('Harga jual', urutHarga, 'num') }}
+        <th scope="col">Status</th>
+        <th scope="col"><span class="sr-only">Aksi</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in barang %}
+      <tr{% if not b.aktif %} class="baris-nonaktif"{% endif %}>
+        <td>{{ kode(b.sku) }}</td>
+        <td>{{ b.nama }}<div class="cell-sub">{{ b.merek }}{% if b.spesifikasi %}, {{ b.spesifikasi }}{% endif %}</div></td>
+        <td class="hide-narrow">{{ b.lokasiRak }}</td>
+        <td class="num">{{ b.stok | angka }}</td>
+        {% if admin %}<td class="num hide-narrow">{{ b.hargaBeli | rupiah }}</td>{% endif %}
+        <td class="num">{{ b.hargaJual | rupiah }}</td>
+        <td>{{ badge('stok', b.statusStok) }}{% if not b.aktif %} {{ badge('aktif', 'nonaktif') }}{% endif %}</td>
+        <td class="aksi">
+          <a href="/barang/{{ b.id }}" aria-label="Lihat {{ b.nama }}">Lihat</a>
+          {% if admin %}<a href="/barang/{{ b.id }}/ubah" aria-label="Ubah {{ b.nama }}">Ubah</a>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ paginasi(info, urlSebelumnya, urlBerikutnya) }}
+{% endif %}

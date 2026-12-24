@@ -1,0 +1,62 @@
+{% extends "layouts/base.njk" %}
+{% from "components/macros.njk" import inputField, selectField, emptyState %}
+
+{% block head %}<script src="/js/barang-form.js" defer></script>{% endblock %}
+
+{# P04 Form barang: satu kolom, label di atas, galat di bawah kolomnya, aksi di bawah rata kiri (07 §5). #}
+{% block content %}
+<div class="page-header">
+  <h1>{{ 'Tambah barang' if mode == 'tambah' else 'Ubah barang' }}</h1>
+</div>
+
+{% if tanpaKategori %}
+  {{ emptyState('Belum ada kategori. Buat kategori dulu sebelum menambah barang.', 'Buat kategori', '/kategori') }}
+{% else %}
+<form method="post" action="{{ '/barang' if mode == 'tambah' else '/barang/' ~ barang.id ~ '/ubah' }}" class="form-barang" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+
+  <fieldset class="kelompok">
+    <legend>Identitas</legend>
+    {{ inputField('sku', 'SKU', nilai.sku, galat.sku, {autofocus: mode == 'tambah', hint: 'Kode unik barang, misalnya FAN-12-008. Huruf kecil disimpan sebagai huruf besar.'}) }}
+    {{ inputField('nama', 'Nama barang', nilai.nama, galat.nama) }}
+    {{ selectField('categoryId', 'Kategori', kategori, nilai.categoryId, galat.categoryId, 'Pilih kategori') }}
+    {{ inputField('merek', 'Merek', nilai.merek, galat.merek) }}
+    {{ inputField('spesifikasi', 'Spesifikasi kunci', nilai.spesifikasi, galat.spesifikasi, {hint: 'Pisahkan dengan koma, misalnya Socket AM4, DDR4. Kasir dapat mencari lewat spesifikasi ini.'}) }}
+  </fieldset>
+
+  <fieldset class="kelompok">
+    <legend>Penyimpanan</legend>
+    {{ inputField('lokasiRak', 'Lokasi rak', nilai.lokasiRak, galat.lokasiRak) }}
+    {{ inputField('garansiBulan', 'Masa garansi (bulan)', nilai.garansiBulan, galat.garansiBulan, {inputmode: 'numeric', hint: '0 berarti tanpa garansi. Masa garansi tercetak di nota.'}) }}
+  </fieldset>
+
+  <fieldset class="kelompok">
+    <legend>Harga</legend>
+    {{ inputField('hargaBeli', 'Harga beli (Rp)', nilai.hargaBeli, galat.hargaBeli, {inputmode: 'numeric'}) }}
+    {{ inputField('hargaJual', 'Harga jual (Rp)', nilai.hargaJual, galat.hargaJual, {inputmode: 'numeric'}) }}
+    <div class="alert alert-warn" data-peringatan-harga hidden role="status">
+      {{ icon('triangle-alert') }}<span>Harga jual lebih kecil dari harga beli. Pastikan ini disengaja.</span>
+    </div>
+  </fieldset>
+
+  <fieldset class="kelompok">
+    <legend>Stok</legend>
+    {% if mode == 'tambah' %}
+    {{ inputField('stokAwal', 'Stok awal', nilai.stokAwal, galat.stokAwal, {inputmode: 'numeric', hint: 'Jumlah barang yang ada di rak sekarang. Dicatat sebagai mutasi stok awal.'}) }}
+    {% else %}
+    <div class="field">
+      <span class="label-teks">Stok saat ini</span>
+      <p class="nilai-baca">{{ barang.stok | angka }} pcs</p>
+      <span class="hint">Stok berubah lewat pembelian, penjualan, atau penyesuaian stok. <a href="/barang/{{ barang.id }}?sesuaikan=1">Sesuaikan stok</a></span>
+    </div>
+    {% endif %}
+    {{ inputField('stokMinimum', 'Stok minimum', nilai.stokMinimum, galat.stokMinimum, {inputmode: 'numeric', hint: 'Barang berstatus Menipis bila stok sama dengan atau di bawah angka ini.'}) }}
+  </fieldset>
+
+  <div class="form-aksi">
+    <button type="submit" class="btn btn-primary">Simpan barang</button>
+    <a class="btn btn-secondary" href="{{ '/barang' if mode == 'tambah' else '/barang/' ~ barang.id }}">Batal</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

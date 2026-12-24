@@ -4,8 +4,9 @@ Sistem informasi toko part komputer: stok, pembelian dari supplier, dan penjuala
 Node.js + TypeScript, Express 5, Nunjucks, Prisma 7, PostgreSQL. Dokumen lengkap ada di `docs/`.
 
 Status: Sprint 1 berjalan. Sudah ada shell layout, tema Terang dan Gelap, font lokal, halaman galat, halaman komponen,
-skema basis data (draf), data seed, dan **login** (KTA-04: sesi, CSRF, pembatas percobaan, peran Admin dan Kasir).
-Barang, kasir, dan lainnya menyusul.
+skema basis data (draf), data seed, **login** (KTA-04), dan **modul Inventory** (KTA-05 dan KTA-06): daftar barang dengan
+pencarian langsung, tambah dan ubah barang, nonaktifkan, detail dengan riwayat mutasi, penyesuaian stok, dan kategori.
+Kasir (penjualan), pembelian, dan laporan menyusul.
 
 ## Kebutuhan
 
@@ -61,11 +62,15 @@ Barang, kasir, dan lainnya menyusul.
 | Alamat | Isi |
 |---|---|
 | `/login` | Masuk (P01). Tamu hanya bisa membuka halaman ini |
+| `/barang` | Daftar barang: cari (SKU, nama, merek, spesifikasi), filter kategori dan status, urut, paginasi. Admin dan Kasir |
+| `/barang/tambah`, `/barang/:id/ubah` | Form barang (Admin) |
+| `/barang/:id` | Detail, riwayat mutasi stok, penyesuaian stok dan nonaktifkan (Admin) |
+| `/kategori` | Kelola kategori (Admin) |
 | `/dashboard` | Halaman awal Admin (masih kerangka, dikerjakan di Sprint 2) |
 | `/kasir` | Halaman awal Kasir (masih kerangka, dikerjakan di KTA-08) |
 | `/dev/komponen` | Token dan komponen di dua tema; hanya Admin dan hanya saat pengembangan |
 | `/health` | Memeriksa koneksi ke PostgreSQL; terbuka tanpa login |
-| alamat lain di menu | Halaman 404 sampai modulnya dibuat |
+| Penjualan, Pembelian, Laporan, Pengguna | Halaman 404 sampai modulnya dibuat |
 
 Akun seed: `admin` / `admin123` (Admin), `kasir1` / `kasir123` (Kasir). Ganti sebelum demo online.
 Username tidak membedakan huruf besar dan kecil; simpan username dalam huruf kecil saat menambah pengguna.
@@ -99,7 +104,7 @@ src/app.ts      Express: middleware, keamanan, rute
 src/config/     env, konstanta status, menu per peran
 src/lib/        prisma, format Rupiah dan tanggal, ikon Lucide, peta badge
 src/middleware/ auth (login dan peran), session, csrf, shell, halaman galat
-src/modules/    satu modul satu folder; service memegang aturan bisnis (auth sudah berisi login)
+src/modules/    satu modul satu folder; service memegang aturan bisnis (auth, inventory, shared/StockService)
 src/views/      layouts, components (makro), pages, errors, dev
 public/         css (tokens.css, app.css, fonts.css), js (theme.js, shell.js), fonts
 tests/          unit dan integration
@@ -108,7 +113,8 @@ docs/           paket dokumen (01 sampai 11)
 
 ## Yang masih sementara
 
-- Halaman `/dashboard` dan `/kasir` hanya kerangka; Barang, Penjualan, dan modul lain menampilkan 404 sampai dibuat.
+- Halaman `/dashboard` dan `/kasir` hanya kerangka; Penjualan, Pembelian, Laporan, dan Pengguna menampilkan 404 sampai dibuat.
+- Kolom Referensi di riwayat mutasi belum bertaut ke nota atau PO (menunggu KTA-07 dan KTA-11).
 - Penyimpanan sesi di memori: sesi hilang saat server dimulai ulang. Cukup untuk demo; opsi `connect-pg-simple` ada di `docs/05` §9.
 - `NODE_ENV=production` lewat http: cookie sesi tidak diberi `Secure` (otomatis hanya untuk HTTPS). Untuk HTTPS di belakang proxy, atur `trust proxy`.
 - Prisma dipin ke 7.10.1. Jangan jalankan `npm install prisma` tanpa versi: tag `latest` di npm saat ini menunjuk ke 8.0.0-rc.
@@ -130,3 +136,10 @@ git push -u origin main dev
 ```
 
 Cabang `main` hanya diubah lewat PR dari `dev`. Format commit: `jenis(modul): deskripsi` (lihat `docs/10-team-workflow.md` §6).
+
+## Aturan stok
+
+`products.stok` hanya ditulis oleh `src/modules/shared/stock.service.ts` (BR-10, ADR-002). Fungsi `tambahStok`, `kurangiStok`,
+dan `sesuaikanStok` menerima `tx` (transaksi Prisma) supaya penjualan, pembelian, dan void menyatukannya dalam satu
+transaksi. Pemeriksaan (TC-NFR-12): `grep -rn "decrement" src --exclude-dir=generated | grep -v stock.service` harus kosong (folder `generated` berisi kode Prisma, bukan kode kita). Satu pengecualian yang
+disengaja: `prisma/seed.ts` menulis stok awal langsung dan mencatat mutasinya sendiri.
