@@ -1,0 +1,53 @@
+{% extends "layouts/base.njk" %}
+{% from "components/macros.njk" import selectField, inputField, alert %}
+
+{% block head %}<script src="/js/po-form.js" defer></script>{% endblock %}
+
+{% block content %}
+<div class="page-header"><h1>{{ judul }}</h1></div>
+
+<form method="post" action="{{ '/pembelian/' ~ id ~ '/ubah' if id else '/pembelian' }}" id="form-po" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+  {{ selectField('supplierId', 'Supplier', supplier, isi.supplierId, galat.supplierId, 'Pilih supplier') }}
+  {{ inputField('tanggal', 'Tanggal', isi.tanggal, galat.tanggal, {tipe: 'date'}) }}
+  {{ inputField('catatan', 'Catatan', isi.catatan, galat.catatan) }}
+
+  <div class="field">
+    <label for="po-cari">Tambah barang</label>
+    <input id="po-cari" list="po-pilihan" autocomplete="off" placeholder="Ketik SKU atau nama barang">
+    <datalist id="po-pilihan"></datalist>
+    <span class="hint" id="po-pesan" aria-live="polite">Pilih dari daftar, lalu tekan Enter.</span>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Barang</th><th scope="col" class="num">Jumlah</th><th scope="col" class="num">Harga beli (Rp)</th>
+          <th scope="col" class="num">Subtotal</th><th scope="col"><span class="sr-only">Aksi</span></th>
+        </tr>
+      </thead>
+      <tbody id="po-baris"></tbody>
+    </table>
+  </div>
+  <p id="po-kosong">Belum ada barang di PO.</p>
+  {% if galat.items %}{{ alert('bad', galat.items) }}{% endif %}
+  <p>Total <strong id="po-total">Rp 0</strong></p>
+
+  <div class="form-aksi">
+    <button type="submit" class="btn btn-primary">Simpan draft</button>
+    <a class="btn btn-secondary" href="{{ '/pembelian/' ~ id if id else '/pembelian' }}">Batal</a>
+  </div>
+</form>
+
+<template id="po-tpl">
+  <tr>
+    <td><span class="kode" data-sku></span> <span data-nama></span><input type="hidden" name="productId"></td>
+    <td class="num"><div class="field toolbar-field"><input name="qty" class="num" inputmode="numeric" size="5"></div></td>
+    <td class="num"><div class="field toolbar-field"><input name="hargaBeli" class="num" inputmode="numeric" size="10"></div></td>
+    <td class="num" data-subtotal></td>
+    <td class="aksi"><button type="button" class="btn btn-ghost" data-hapus>Hapus</button></td>
+  </tr>
+</template>
+<script type="application/json" id="data-po">{{ dataPo | safe }}</script>
+{% endblock %}

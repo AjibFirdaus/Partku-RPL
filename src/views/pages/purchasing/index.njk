@@ -1,0 +1,66 @@
+{% extends "layouts/base.njk" %}
+{% from "components/macros.njk" import badge, kode, paginasi %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Pembelian</h1>
+  <div class="cluster">
+    <a class="btn btn-secondary" href="/supplier">Kelola supplier</a>
+    <a class="btn btn-primary" href="/pembelian/buat">Buat PO</a>
+  </div>
+</div>
+
+<form class="toolbar" method="get" action="/pembelian" data-kirim-otomatis>
+  <div class="field toolbar-field">
+    <label for="f-status">Status</label>
+    <select id="f-status" name="status">
+      <option value="">Semua status</option>
+      {% for nilai, label in {draft: 'Draft', dipesan: 'Dipesan', diterima: 'Diterima', dibatalkan: 'Dibatalkan'} %}
+      <option value="{{ nilai }}"{% if filter.status == nilai %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field toolbar-field">
+    <label for="f-supplier">Supplier</label>
+    <select id="f-supplier" name="supplier">
+      <option value="">Semua supplier</option>
+      {% for s in supplier %}<option value="{{ s.id }}"{% if filter.supplier == s.id %} selected{% endif %}>{{ s.nama }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field toolbar-field"><label for="f-dari">Dari</label><input id="f-dari" type="date" name="dari" value="{{ filter.dari }}"></div>
+  <div class="field toolbar-field"><label for="f-sampai">Sampai</label><input id="f-sampai" type="date" name="sampai" value="{{ filter.sampai }}"></div>
+  <button type="submit" class="btn btn-secondary">Cari</button>
+</form>
+
+{% if po.length == 0 %}
+<div class="empty-state">
+  <p>{{ 'Tidak ada PO yang cocok dengan filter ini. Ubah filternya.' if adaFilter else 'Belum ada pesanan pembelian. Buat PO pertama untuk menambah stok dari supplier.' }}</p>
+</div>
+{% else %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">Nomor PO</th><th scope="col">Tanggal</th><th scope="col">Supplier</th>
+        <th scope="col" class="num">Jumlah item</th><th scope="col" class="num">Total</th>
+        <th scope="col">Status</th><th scope="col"><span class="sr-only">Aksi</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in po %}
+      <tr>
+        <td>{{ kode(p.nomor) }}</td>
+        <td>{{ p.tanggal | tanggal }}</td>
+        <td>{{ p.supplier.nama }}</td>
+        <td class="num">{{ p._count.items | angka }}</td>
+        <td class="num">{{ p.total | rupiah }}</td>
+        <td>{{ badge('po', p.status) }}</td>
+        <td class="aksi"><a href="/pembelian/{{ p.id }}" aria-label="Buka {{ p.nomor }}">Buka</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ paginasi(info, urlSebelumnya, urlBerikutnya) }}
+{% endif %}
+{% endblock %}

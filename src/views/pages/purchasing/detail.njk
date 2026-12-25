@@ -1,0 +1,77 @@
+{% extends "layouts/base.njk" %}
+{% from "components/macros.njk" import badge, kode %}
+
+{% block head %}<script src="/js/dialog.js" defer></script>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="judul-detail">{{ kode(po.nomor) }}<h1>{{ po.supplier.nama }}</h1>{{ badge('po', po.status) }}</div>
+  <div class="cluster">
+    {% if po.status == 'draft' %}
+    <form method="post" action="/pembelian/{{ po.id }}/pesan">
+      <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+      <button type="submit" class="btn btn-primary">Pesan ke supplier</button>
+    </form>
+    <a class="btn btn-secondary" href="/pembelian/{{ po.id }}/ubah">Ubah</a>
+    {% elif po.status == 'dipesan' %}
+    <button type="button" class="btn btn-primary" data-dialog-buka="dialog-terima">Terima barang</button>
+    {% endif %}
+    {% if po.status == 'draft' or po.status == 'dipesan' %}
+    <button type="button" class="btn btn-secondary" data-dialog-buka="dialog-batal">Batalkan PO</button>
+    {% endif %}
+  </div>
+</div>
+
+<p>Tanggal {{ po.tanggal | tanggal }}, dibuat oleh {{ po.pembuat.nama }}.</p>
+{% if po.catatan %}<p>Catatan: {{ po.catatan }}</p>{% endif %}
+{% if po.status == 'diterima' %}<p>Diterima oleh {{ po.penerima.nama }} pada {{ po.diterimaPada | tanggalJam }}.</p>{% endif %}
+{% if po.status == 'dibatalkan' %}<p>Dibatalkan oleh {{ po.pembatal.nama }} pada {{ po.dibatalkanPada | tanggalJam }}. Alasan: {{ po.alasanBatal }}</p>{% endif %}
+
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">SKU</th><th scope="col">Barang</th><th scope="col" class="num">Jumlah</th>
+        <th scope="col" class="num">Harga beli</th><th scope="col" class="num">Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for i in po.items %}
+      <tr>
+        <td>{{ kode(i.product.sku) }}</td><td>{{ i.product.nama }}</td><td class="num">{{ i.qty | angka }}</td>
+        <td class="num">{{ i.hargaBeli | rupiah }}</td><td class="num">{{ i.subtotal | rupiah }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="total-riwayat">Total <strong>{{ po.total | rupiah }}</strong></p>
+
+{% if po.status == 'dipesan' %}
+<dialog class="dialog" id="dialog-terima" aria-labelledby="judul-terima">
+  <form method="post" action="/pembelian/{{ po.id }}/terima">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <h2 id="judul-terima">Terima {{ po.items.length }} jenis barang dari {{ po.nomor }}?</h2>
+    <p>Stok akan bertambah sesuai jumlah di PO.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-dialog-tutup autofocus>Batal</button>
+      <button type="submit" class="btn btn-primary">Terima barang</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% if po.status == 'draft' or po.status == 'dipesan' %}
+<dialog class="dialog" id="dialog-batal" aria-labelledby="judul-batal">
+  <form method="post" action="/pembelian/{{ po.id }}/batal">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <h2 id="judul-batal">Batalkan {{ po.nomor }}?</h2>
+    <p>PO yang dibatalkan tidak bisa dibuka kembali.</p>
+    <div class="field"><label for="f-alasan">Alasan</label><input id="f-alasan" name="alasan" maxlength="200" required></div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-dialog-tutup autofocus>Kembali</button>
+      <button type="submit" class="btn btn-danger">Batalkan PO</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}
