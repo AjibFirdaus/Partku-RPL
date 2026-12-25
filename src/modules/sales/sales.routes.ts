@@ -7,7 +7,8 @@ import * as c from "./sales.controller.js";
 export const salesRoutes = Router();
 
 salesRoutes.param("id", (_req, res, next, nilai) => {
-  if (!/^\d+$/.test(String(nilai))) return renderGalat(res, 404);
+  if (!/^\d+$/.test(String(nilai)) || Number(nilai) > 2_147_483_647)
+    return renderGalat(res, 404);
   next();
 });
 

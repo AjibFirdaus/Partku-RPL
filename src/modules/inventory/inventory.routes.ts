@@ -11,7 +11,8 @@ const admin = wajibPeran(ROLE.ADMIN);
 
 // Parameter :id harus angka; selain itu dianggap tidak ada.
 inventoryRoutes.param("id", (_req, res, next, nilai) => {
-  if (!/^\d+$/.test(String(nilai))) return renderGalat(res, 404);
+  if (!/^\d+$/.test(String(nilai)) || Number(nilai) > 2_147_483_647)
+    return renderGalat(res, 404);
   next();
 });
 
