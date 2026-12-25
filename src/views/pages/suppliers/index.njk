@@ -1,0 +1,102 @@
+{% extends "layouts/base.njk" %}
+{% from "components/macros.njk" import inputField, badge %}
+
+{% block head %}<script src="/js/dialog.js" defer></script>{% endblock %}
+
+{# P08 Supplier (08-page-specs.md). Tanpa aksi Hapus (BR-13). #}
+{% macro kolom(prefix, nilai, galat) %}
+  {{ inputField('nama', 'Nama', nilai.nama, galat.nama, {id: prefix ~ '-nama', autofocus: true}) }}
+  {{ inputField('kontak', 'Kontak', nilai.kontak, galat.kontak, {id: prefix ~ '-kontak'}) }}
+  {{ inputField('telepon', 'Telepon', nilai.telepon, galat.telepon, {id: prefix ~ '-telepon', inputmode: 'tel'}) }}
+  {{ inputField('alamat', 'Alamat', nilai.alamat, galat.alamat, {id: prefix ~ '-alamat'}) }}
+{% endmacro %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Supplier</h1>
+  <button type="button" class="btn btn-primary" data-dialog-buka="dialog-tambah">Tambah supplier</button>
+</div>
+
+{% if supplier.length == 0 %}
+<div class="empty-state">
+  <p>Belum ada supplier. Tambahkan supplier pertama sebelum membuat PO.</p>
+  <button type="button" class="btn btn-secondary" data-dialog-buka="dialog-tambah">Tambah supplier</button>
+</div>
+{% else %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">Nama</th>
+        <th scope="col">Kontak</th>
+        <th scope="col">Telepon</th>
+        <th scope="col">Status</th>
+        <th scope="col"><span class="sr-only">Aksi</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in supplier %}
+      <tr{% if not s.aktif %} class="baris-nonaktif"{% endif %}>
+        <td>{{ s.nama }}{% if s.alamat %}<div class="cell-sub">{{ s.alamat }}</div>{% endif %}</td>
+        <td>{{ s.kontak or '-' }}</td>
+        <td>{{ s.telepon or '-' }}</td>
+        <td>{% if s.aktif %}Aktif{% else %}{{ badge('aktif', 'nonaktif') }}{% endif %}</td>
+        <td class="aksi">
+          <button type="button" class="btn btn-ghost" data-dialog-buka="dialog-ubah"
+            data-aksi-form="/supplier/{{ s.id }}/ubah" data-nilai-nama="{{ s.nama }}" data-nilai-kontak="{{ s.kontak or '' }}"
+            data-nilai-telepon="{{ s.telepon or '' }}" data-nilai-alamat="{{ s.alamat or '' }}" aria-label="Ubah {{ s.nama }}">Ubah</button>
+          {% if s.aktif %}
+          <button type="button" class="btn btn-ghost" data-dialog-buka="dialog-nonaktif"
+            data-aksi-form="/supplier/{{ s.id }}/status" data-teks-nama="{{ s.nama }}" aria-label="Nonaktifkan {{ s.nama }}">Nonaktifkan</button>
+          {% else %}
+          <form method="post" action="/supplier/{{ s.id }}/status" class="cluster">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+            <input type="hidden" name="aktif" value="1">
+            <button type="submit" class="btn btn-ghost">Aktifkan</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<dialog class="dialog" id="dialog-tambah" aria-labelledby="judul-tambah"{% if dialogBuka == 'dialog-tambah' %} data-buka-saat-muat{% endif %}>
+  <form method="post" action="/supplier">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <h2 id="judul-tambah">Tambah supplier</h2>
+    {{ kolom('tambah', nilai if dialogBuka == 'dialog-tambah' else {}, galat if dialogBuka == 'dialog-tambah' else {}) }}
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-dialog-tutup>Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan supplier</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="dialog-ubah" aria-labelledby="judul-ubah"{% if dialogBuka == 'dialog-ubah' %} data-buka-saat-muat{% endif %}>
+  <form method="post" action="{{ '/supplier/' ~ ubahId ~ '/ubah' if dialogBuka == 'dialog-ubah' else '' }}">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <h2 id="judul-ubah">Ubah supplier</h2>
+    {{ kolom('ubah', nilai if dialogBuka == 'dialog-ubah' else {}, galat if dialogBuka == 'dialog-ubah' else {}) }}
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-dialog-tutup>Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan supplier</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="dialog-nonaktif" aria-labelledby="judul-nonaktif">
+  <form method="post" action="">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <input type="hidden" name="aktif" value="0">
+    <h2 id="judul-nonaktif">Nonaktifkan <span data-teks="nama"></span>?</h2>
+    <p>Supplier tidak bisa dipilih di PO baru. Riwayatnya tetap tersimpan.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-dialog-tutup autofocus>Batal</button>
+      <button type="submit" class="btn btn-danger">Nonaktifkan</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

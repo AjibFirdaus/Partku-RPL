@@ -23,6 +23,8 @@ import { inventoryRoutes } from "./modules/inventory/inventory.routes.js";
 import { unggahGambarBarang } from "./modules/inventory/inventory.upload.js";
 import { dashboardRoutes } from "./modules/reports/dashboard.routes.js";
 import { salesRoutes } from "./modules/sales/sales.routes.js";
+import { purchasingRoutes } from "./modules/purchasing/purchasing.routes.js";
+
 
 export interface OpsiApp {
   /** Percobaan login gagal per IP per menit. Bawaan 5 (05 §9). */
@@ -112,6 +114,7 @@ export function createApp({ batasLogin = 5 }: OpsiApp = {}) {
   app.use(dashboardRoutes);
   app.use(inventoryRoutes);
   app.use(salesRoutes);
+  app.use(purchasingRoutes);
   if (env.NODE_ENV !== "production") app.use(devRoutes);
 
   app.use(tidakDitemukan);
