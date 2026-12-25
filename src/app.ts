@@ -35,6 +35,7 @@ export interface OpsiApp {
 export function createApp({ batasLogin = 5 }: OpsiApp = {}) {
   const app = express();
   app.disable("x-powered-by");
+  app.set("trust proxy", "loopback");
 
   // Template Nunjucks: autoescape tetap aktif, filter "safe" tidak dipakai untuk input pengguna (NFR-SEC-03).
   const njk = nunjucks.configure(path.resolve(import.meta.dirname, "views"), {
@@ -85,9 +86,9 @@ export function createApp({ batasLogin = 5 }: OpsiApp = {}) {
   app.get("/health", async (_req, res) => {
     try {
       await prisma.$queryRaw`SELECT 1`;
-      res.json({ status: "ok", db: "terhubung" });
+      res.json({ status: "ok", db: "connected" });
     } catch {
-      res.status(503).json({ status: "galat", db: "tidak terhubung" });
+      res.status(503).json({ status: "error", db: "not connected" });
     }
   });
 
