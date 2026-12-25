@@ -82,9 +82,8 @@
           <td class="num">{{ '+' if m.perubahan > 0 else '−' }}{{ m.perubahan | abs | angka }}</td>
           <td class="num">{{ m.stokSebelum | angka }}</td>
           <td class="num">{{ m.stokSesudah | angka }}</td>
-          {# Admin membuka nota (P14); Kasir hanya melihat nomornya karena nota orang lain tidak bisa dibuka (BR-15).
-             TODO (KTA-11): tautkan PO (P11). #}
-          <td>{% if m.refNomor %}{% if admin %}<a href="/penjualan/{{ m.refId }}">{{ kode(m.refNomor) }}</a>{% else %}{{ kode(m.refNomor) }}{% endif %}{% elif m.refId %}{{ kode(m.refTipe ~ ' #' ~ m.refId) }}{% endif %}</td>
+          {# Admin membuka nota (P14); Kasir hanya melihat nomornya karena nota orang lain tidak bisa dibuka (BR-15). #}
+          <td>{% if m.refNomor %}{% if admin %}<a href="{{ '/pembelian/' if m.refTipe == 'purchase_order' else '/penjualan/' }}{{ m.refId }}">{{ kode(m.refNomor) }}</a>{% else %}{{ kode(m.refNomor) }}{% endif %}{% elif m.refId %}{{ kode(m.refTipe ~ ' #' ~ m.refId) }}{% endif %}</td>
           <td>{{ m.user.nama }}</td>
           <td>{{ m.catatan }}</td>
         </tr>

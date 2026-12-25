@@ -1,7 +1,7 @@
 {% extends "layouts/base.njk" %}
 {% from "components/macros.njk" import alert, badge %}
 
-{% block head %}<script src="/js/nota.js" defer></script>{% endblock %}
+{% block head %}<script src="/js/nota.js" defer></script><script src="/js/dialog.js" defer></script>{% endblock %}
 
 {# P14 Detail transaksi dan nota (08-page-specs.md). Semua yang bukan nota memakai .no-print. Isi nota berasal dari
    snapshot transaksi (BR-04), bukan data barang saat ini. #}
@@ -12,6 +12,9 @@
     <button type="button" class="btn btn-primary" data-cetak>{{ icon('printer') }}Cetak nota</button>
     <a class="btn btn-secondary" href="/kasir">Transaksi baru</a>
     <a class="btn btn-secondary" href="/penjualan">Kembali</a>
+    {% if user.role == 'admin' and sale.status == 'selesai' %}
+    <button type="button" class="btn btn-secondary" data-dialog-buka="dialog-void">Batalkan transaksi</button>
+    {% endif %}
   </div>
 </div>
 
@@ -19,6 +22,21 @@
 <div class="no-print nota-peringatan">
   {{ alert('bad', 'Transaksi dibatalkan oleh ' ~ (sale.pembatal.nama if sale.pembatal else 'Admin') ~ ' pada ' ~ (sale.voidPada | tanggalJam) ~ '. Alasan: ' ~ sale.alasanVoid ~ '.') }}
 </div>
+{% endif %}
+
+{% if user.role == 'admin' and sale.status == 'selesai' %}
+<dialog class="dialog no-print" id="dialog-void" aria-labelledby="judul-void">
+  <form method="post" action="/penjualan/{{ sale.id }}/void">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <h2 id="judul-void">Batalkan {{ sale.nomor }}?</h2>
+    <p>Stok barang dikembalikan dan transaksi tidak dihitung di laporan.</p>
+    <div class="field"><label for="f-alasan">Alasan</label><input id="f-alasan" name="alasan" maxlength="200" required></div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-dialog-tutup autofocus>Kembali</button>
+      <button type="submit" class="btn btn-danger">Batalkan transaksi</button>
+    </div>
+  </form>
+</dialog>
 {% endif %}
 
 <article class="nota"{% if cetakOtomatis %} data-cetak-otomatis{% endif %} aria-label="Nota {{ sale.nomor }}">

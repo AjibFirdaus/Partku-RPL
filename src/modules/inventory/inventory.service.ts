@@ -268,15 +268,24 @@ export async function mutasiBarang(productId: number, halaman: number) {
     include: { user: { select: { nama: true } } },
   });
 
-  // Kolom Referensi menampilkan nomor dokumennya. Baru transaksi penjualan yang punya halaman (PO: KTA-11).
+  // Kolom Referensi menampilkan nomor dokumennya (transaksi penjualan atau PO).
   const idSale = items.filter((m) => m.refTipe === "sale" && m.refId !== null).map((m) => m.refId!);
   const nomorSale = new Map<number, string>();
   if (idSale.length > 0) {
     const sales = await prisma.sale.findMany({ where: { id: { in: idSale } }, select: { id: true, nomor: true } });
     for (const s of sales) nomorSale.set(s.id, s.nomor);
   }
+  const idPo = items.filter((m) => m.refTipe === "purchase_order" && m.refId !== null).map((m) => m.refId!);
+  const nomorPo = new Map<number, string>();
+  if (idPo.length > 0) {
+    const po = await prisma.purchaseOrder.findMany({ where: { id: { in: idPo } }, select: { id: true, nomor: true } });
+    for (const p of po) nomorPo.set(p.id, p.nomor);
+  }
   return {
-    items: items.map((m) => ({ ...m, refNomor: m.refTipe === "sale" && m.refId !== null ? nomorSale.get(m.refId) : undefined })),
+    items: items.map((m) => ({
+      ...m,
+      refNomor: m.refId === null ? undefined : (m.refTipe === "sale" ? nomorSale : nomorPo).get(m.refId),
+    })),
     info,
   };
 }
