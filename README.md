@@ -3,12 +3,9 @@
 Sistem informasi toko part komputer: stok, pembelian dari supplier, dan penjualan di kasir (Tubes RPL kelas B).
 Node.js + TypeScript, Express 5, Nunjucks, Prisma 7, PostgreSQL. Dokumen lengkap ada di `docs/`.
 
-Status: Sprint 1 berjalan. Sudah ada shell layout, tema Terang dan Gelap, font lokal, halaman galat, halaman komponen,
-skema basis data (draf), data seed, **login** (KTA-04), dan **modul Inventory** (KTA-05 dan KTA-06): daftar barang dengan
-pencarian langsung, tambah dan ubah barang, gambar barang (unggah satu berkas lokal), nonaktifkan, detail dengan riwayat mutasi,
-penyesuaian stok, dan kategori. Tema Gelap memakai revisi token warna dari tim; tema Terang dipertahankan.
-Modul **Sales** (KTA-07 sampai KTA-09): halaman Kasir dengan pencarian langsung dan keranjang, simpan transaksi atomik dengan
-nomor `TRX-YYYYMMDD-NNNN`, nota cetak, dan riwayat penjualan. Void, pembelian, dashboard, laporan, dan pengguna menyusul.
+Status (25 Des 2026): semua modul utama sudah dibuat: login, barang dan kategori, supplier dan pembelian (PO), Kasir,
+riwayat dan void penjualan, dashboard, laporan dengan ekspor CSV, dan kelola pengguna. Tema Terang dan Gelap, tampilan
+disesuaikan untuk HP. Berikutnya: pengujian (`docs/09`), UAT, dan laporan akhir.
 
 ## Kebutuhan
 
@@ -62,14 +59,17 @@ nomor `TRX-YYYYMMDD-NNNN`, nota cetak, dan riwayat penjualan. Void, pembelian, d
 | `/barang/tambah`, `/barang/:id/ubah` | Form barang termasuk unggah gambar opsional (Admin) |
 | `/barang/:id` | Detail dengan gambar, riwayat mutasi stok, penyesuaian stok dan nonaktifkan (Admin) |
 | `/kategori` | Kelola kategori (Admin) |
-| `/dashboard` | Halaman awal Admin (masih kerangka, dikerjakan di Sprint 2) |
+| `/dashboard` | Barang perlu restock, PO menunggu, penjualan hari ini (Admin) |
+| `/supplier` | Kelola supplier (Admin) |
+| `/pembelian`, `/pembelian/buat`, `/pembelian/:id` | Daftar, buat, pesan, terima, dan batalkan PO (Admin) |
+| `/laporan` | Penjualan, barang terlaris, stok menipis; `/laporan/penjualan.csv` untuk ekspor (Admin) |
+| `/pengguna` | Tambah, ubah, reset password, nonaktifkan (Admin) |
 | `/kasir` | Kasir (P12): cari barang, keranjang, bayar tunai, simpan dan cetak nota. Admin dan Kasir; butuh JavaScript |
 | `/kasir/cari?q=` | Pencarian untuk Kasir (JSON, tanpa harga beli) |
 | `/penjualan` | Riwayat penjualan per tanggal (P13). Kasir hanya transaksinya sendiri |
 | `/penjualan/:id` | Detail transaksi dan nota (P14). Kasir hanya miliknya; `?cetak=1` membuka dialog cetak |
 | `/dev/komponen` | Token dan komponen di dua tema; hanya Admin dan hanya saat pengembangan |
 | `/health` | Memeriksa koneksi ke PostgreSQL; terbuka tanpa login |
-| Pembelian, Laporan, Pengguna | Halaman 404 sampai modulnya dibuat |
 
 Akun seed: `admin` / `admin123` (Admin), `kasir1` / `kasir123` (Kasir). Ganti sebelum demo online.
 Username tidak membedakan huruf besar dan kecil; simpan username dalam huruf kecil saat menambah pengguna.
@@ -103,7 +103,7 @@ src/app.ts      Express: middleware, keamanan, rute
 src/config/     env, konstanta status, menu per peran
 src/lib/        prisma, format Rupiah dan tanggal, ikon Lucide, peta badge
 src/middleware/ auth (login dan peran), session, csrf, shell, halaman galat
-src/modules/    satu modul satu folder; service memegang aturan bisnis (auth, inventory, shared/StockService)
+src/modules/    satu modul satu folder; service memegang aturan bisnis (auth, inventory, purchasing, sales, reports, users, shared/StockService)
 src/views/      layouts, components (makro), pages, errors, dev
 public/         css (tokens.css, app.css, fonts.css), js, fonts, uploads/products (gambar barang, tidak ikut git)
 tests/          unit dan integration
@@ -112,9 +112,7 @@ docs/           paket dokumen (01 sampai 11)
 
 ## Yang masih sementara
 
-- Halaman `/dashboard` hanya kerangka; Pembelian, Laporan, dan Pengguna menampilkan 404 sampai dibuat. Void transaksi (tombol di nota) dikerjakan di KTA-12.
 - Token kirim ganda di Kasir disimpan di memori proses (`docs/05` ADR-012): benar untuk satu proses Node. Bila aplikasi dijalankan lebih dari satu proses, pindahkan ke basis data.
-- Kolom Referensi di riwayat mutasi sudah bertaut ke nota (untuk Admin); tautan ke PO menunggu KTA-11.
 - Gambar barang disimpan di disk lokal `public/uploads/products/` (bukan object storage), maksimal 2 MB per berkas. Cocok untuk satu proses/satu toko; backup harus menyertakan folder `public/uploads/` (ADR-013). Catatan: `vitest.config.ts` memuat `.env` otomatis agar `TEST_DATABASE_URL` dipakai.
 - Penyimpanan sesi di memori: sesi hilang saat server dimulai ulang. Cukup untuk demo; opsi `connect-pg-simple` ada di `docs/05` §9.
 - `NODE_ENV=production` lewat http: cookie sesi tidak diberi `Secure` (otomatis hanya untuk HTTPS). Untuk HTTPS di belakang proxy, atur `trust proxy`.
@@ -127,16 +125,8 @@ otomatis ada di 07 §11. Hasil yang sah: `box-shadow` pada drawer, menu pengguna
 
 ## Git
 
-```bash
-git init -b main
-git add .
-git commit -m "chore: kerangka repo PartKu"
-git branch dev
-git remote add origin <alamat-repo-github>
-git push -u origin main dev
-```
-
-Cabang `main` hanya diubah lewat PR dari `dev`. Format commit: `jenis(modul): deskripsi` (lihat `docs/10-team-workflow.md` §6).
+Commit dan push langsung ke `main` setelah `npm run typecheck && npm test` lulus. Format commit: `jenis(modul): deskripsi`
+(lihat `docs/10-team-workflow.md` §6).
 
 ## Aturan stok
 

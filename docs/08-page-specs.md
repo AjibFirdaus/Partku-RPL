@@ -34,6 +34,7 @@ Wireframe teks di bawah hanya menunjukkan **susunan dan isi**, bukan tampilan ak
 - Menu samping hanya memuat menu sesuai peran (`02` §1). Kasir melihat: Barang, Kasir, Penjualan.
 - Top bar kiri: breadcrumb. Kanan: tombol tema, nama dan peran pengguna, menu berisi Keluar.
 - Di ≤ 768 px menu samping menjadi *drawer*.
+- Menu samping memakai ikon dan teks. Breadcrumb hanya tampil di halaman bertingkat. Tombol tema berupa ikon.
 
 ---
 
@@ -46,7 +47,7 @@ Wireframe teks di bawah hanya menunjukkan **susunan dan isi**, bukan tampilan ak
 | Tujuan | Masuk ke sistem |
 | FR / UC | FR-AUTH-01, 02 / UC-01 |
 
-**Isi:** nama aplikasi "PartKu" sebagai teks, kolom *Username*, kolom *Password* (dengan tombol tampilkan), tombol utama **Masuk**. Tidak ada gambar ilustrasi, tidak ada tautan "lupa password" (Admin mereset password, FR-AUTH-05).
+**Isi:** nama aplikasi "PartKu" sebagai teks, kolom *Username*, kolom *Password* (dengan tombol ikon mata di dalam kolom), tombol utama **Masuk**. Tidak ada gambar ilustrasi, tidak ada tautan "lupa password" (Admin mereset password, FR-AUTH-05).
 
 **Perilaku:** fokus awal di *Username*. Enter mengirim form. Galat login: pesan umum "Username atau password salah." di atas tombol, password dikosongkan. Terlalu banyak percobaan: "Terlalu banyak percobaan. Coba lagi dalam 1 menit." Akun nonaktif menghasilkan pesan yang sama dengan salah password.
 
@@ -266,7 +267,7 @@ Tombol utama **Buat PO**. Filter: Status, Supplier, rentang tanggal. Kolom: Nomo
 +--------------------------------------------------------------------------+
 ```
 
-- Menambah barang lewat kolom cari (autocomplete, hanya barang aktif). Harga beli terisi dari data barang dan boleh diubah.
+- Menambah barang lewat kolom cari dengan daftar pilihan (`datalist`, hanya barang aktif). Harga beli terisi dari data barang dan boleh diubah.
 - Barang yang sama tidak bisa ditambah dua kali; menambahkannya lagi menambah jumlah di baris yang ada.
 - Total dihitung langsung. Simpan draft ditolak bila tidak ada item (pesan di bawah tabel).
 - Datang dari Dashboard "Buat PO": supplier kosong, barang terisi dengan jumlah usulan = stok minimum dikurangi stok, minimal 1.
@@ -335,6 +336,7 @@ Atas: `.kode` nomor PO, badge status, supplier, tanggal, pembuat. Tabel item (ha
 - Bayar kurang dari total: teks "Uang kurang Rp 8.000", tombol Simpan nonaktif.
 - Setelah sukses: arahkan ke nota (P14), lalu tombol "Transaksi baru" mengosongkan keranjang dan mengembalikan fokus ke pencarian.
 - Di ≤ 768 px: satu kolom; ringkasan total, bayar, dan tombol menempel di bawah layar.
+- Tiap barang di keranjang dua baris: nama dan Hapus, lalu jumlah dan subtotal.
 
 **Keadaan:** keranjang kosong ("Cari barang lalu tambahkan ke keranjang."); pencarian tanpa hasil; galat simpan stok berubah ("Transaksi belum tersimpan. Stok Thermal paste 4 g tinggal 3. Ubah jumlahnya."); memproses.
 
@@ -390,7 +392,7 @@ Kembali                           12.000
 ```
 
 - Nama dan alamat toko berasal dari konfigurasi (`.env`), tidak ditulis keras di kode.
-- Setelah "Simpan dan cetak nota", nota dibuka dengan `?cetak=1` dan dialog cetak browser terbuka otomatis satu kali (alamat dibersihkan supaya muat ulang tidak mencetak lagi). Dari riwayat, nota dibuka tanpa cetak otomatis. Tombol: **Cetak nota** (utama), Transaksi baru, Kembali. Tombol Batalkan transaksi (Admin) menyusul di KTA-12. Kasir yang membuka transaksi milik orang lain mendapat 403.
+- Setelah "Simpan dan cetak nota", nota dibuka dengan `?cetak=1` dan dialog cetak browser terbuka otomatis satu kali (alamat dibersihkan supaya muat ulang tidak mencetak lagi). Dari riwayat, nota dibuka tanpa cetak otomatis. Tombol: **Cetak nota** (utama), Transaksi baru, Kembali. Admin melihat tombol Batalkan transaksi pada transaksi Selesai; alasan wajib. Di HP, Cetak nota selebar layar, tombol lain di bawahnya. Kasir yang membuka transaksi milik orang lain mendapat 403.
 - Nota memakai `--font-kode` karena kolom angka harus sejajar. Ini satu-satunya pengecualian pemakaian font kode di luar `.kode`.
 - Nama, harga, dan masa garansi di nota berasal dari snapshot transaksi (BR-04), bukan dari data barang saat ini. Baris "Garansi N bulan" hanya muncul untuk item yang bergaransi.
 
@@ -425,7 +427,7 @@ Tiga bagian dipilih lewat navigasi tab: **Penjualan**, **Barang terlaris**, **St
 
 Tabel: Nama, Username, Peran, Status, Aksi (Ubah, Reset password, Nonaktifkan). Dialog tambah dan ubah: Nama, Username, Peran, Password (hanya saat tambah dan reset).
 
-Usulan aturan tambahan (masukkan ke `03` bila dikerjakan): Admin tidak dapat menonaktifkan dirinya sendiri dan tidak dapat menonaktifkan Admin terakhir yang aktif.
+Admin tidak dapat menonaktifkan atau mengubah peran akunnya sendiri, sehingga selalu ada Admin aktif. Username disimpan huruf kecil; password minimal 8 karakter.
 
 ---
 

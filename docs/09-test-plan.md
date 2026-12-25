@@ -208,7 +208,7 @@ Setiap FR dan NFR harus punya minimal satu TC. Matriks lengkap ada di `03` §8 (
 
 ## 8. Kriteria masuk dan keluar
 
-**Masuk (mulai menguji sebuah fitur):** fitur sudah digabung ke cabang `dev`, berjalan di lingkungan uji dari mesin bersih, ada TC untuk fitur itu, data seed tersedia.
+**Masuk (mulai menguji sebuah fitur):** fitur sudah ada di cabang `main`, berjalan di lingkungan uji dari mesin bersih, ada TC untuk fitur itu, data seed tersedia.
 
 **Keluar (siap dikumpulkan):**
 

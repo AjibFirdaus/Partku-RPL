@@ -100,7 +100,7 @@ Ditulis sebagai pernyataan "Sistem harus ..." yang bisa diuji (Materi 5: *verifi
 | FR-AUTH-02 | Jika login gagal, sistem harus menampilkan pesan umum yang tidak menyebutkan apakah username atau password yang salah. | M | UR-01 | |
 | FR-AUTH-03 | Sistem harus membatasi akses halaman dan aksi berdasarkan peran (Admin, Kasir) di sisi server; akses tidak sah menghasilkan halaman 403, pengguna belum login diarahkan ke login. | M | UR-01 | BR-15 |
 | FR-AUTH-04 | Sistem harus menyediakan logout yang mengakhiri sesi. | M | UR-01 | |
-| FR-AUTH-05 | Admin harus dapat menambah, mengubah, menonaktifkan pengguna dan mereset password pengguna. | S | UR-01 | |
+| FR-AUTH-05 | Admin harus dapat menambah, mengubah, menonaktifkan pengguna dan mereset password pengguna. Admin tidak boleh menonaktifkan atau mengubah peran akunnya sendiri. | S | UR-01 | |
 
 ### 4.2 Inventory (INV)
 

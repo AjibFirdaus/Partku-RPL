@@ -72,6 +72,8 @@ Ketua membangun website, dan website itu adalah kebenaran produk. Dokumen analis
 | 21 Des 2026 | Modul Inventory selesai (KTA-05 dan KTA-06 dikerjakan bersama karena stok awal barang harus lewat `StockService`): P03, P04, P05, P06, P07. Keputusan: kolom Harga beli di daftar hanya untuk Admin; pencarian multi-kata dan `%` `_` sebagai karakter biasa; penyesuaian stok mendeteksi stok yang berubah; spesifikasi maksimal 255 karakter; 20 baris per halaman; TC-INV-13 dan 14 ditambahkan | Temuan saat implementasi dan uji (wildcard LIKE tidak di-escape Prisma) | `08` P03, P04, P07; `09` TC-INV-07, 13, 14; `03` §8 | Ketua | ✔ |
 | 22 Des 2026 | Modul Sales selesai (KTA-07, 08, 09): `SaleService`, `DocumentNumberService`, halaman Kasir (P12), nota (P14), riwayat (P13); token kirim ganda disimpan di memori proses (ADR-012); nota dicetak otomatis sekali setelah simpan; TC-SAL-18 sampai 20 ditambahkan | Implementasi Sales; keputusan cetak otomatis dari catatan KTA-08 | `03` §8; `05` §8, ADR-012; `08` P12, P13, P14; `09` TC-SAL-18..20 | Ketua | ✔ |
 | 24 Des 2026 | Revisi token tema Gelap dari tim (kanvas `#000000`, header `#0A0A0A`, hover `#0F0F0F`, border `#1A1A1A`, border kuat `#262626`, token badge bg/border/fg); tema Terang dipertahankan. Gambar barang: unggah satu berkas lokal JPG/PNG/WebP maks 2 MB ke `public/uploads/products/`, kolom `products.gambar`, migrasi `20261224120000_add_product_image`, tampil di P03/P04/P05/P12, fallback ikon. TC-INV-15 dan TC-UI-05 ditambahkan; `vitest.config.ts` memuat `.env` agar `TEST_DATABASE_URL` terpakai | Permintaan revisi tim; kebutuhan identifikasi barang di daftar, detail, dan Kasir | `03` FR-INV-02..04, §9; `04` UC-04; `05` §5, §6.2, §8, §9, ADR-013; `06` §2, §8, §9; `07` R-21; `08` P03, P04, P05, P12; `09` TC-INV-15, TC-UI-05; `11` KTA-05, KTA-19; `README` | Ketua | ✔ |
+| 25 Des 2026 | Modul Purchasing (supplier, PO, terima, batal), void transaksi, Dashboard, Laporan dengan ekspor CSV, dan kelola Pengguna selesai dibuat. Tautan nomor PO di riwayat mutasi. Aturan baru: Admin tidak dapat menonaktifkan atau mengubah peran akunnya sendiri. Perbaikan: tanggal dan ID tidak valid tidak lagi menghasilkan galat 500; folder `tests` ikut di Git | Implementasi KTA-11 sampai KTA-13 | `03` FR-AUTH-05; `08` P10, P16; `10` §6; `README` | Ketua | ✔ |
+| 25 Des 2026 | Rombak tampilan: ikon di menu samping, nama toko di bawah logo, tombol tema hanya ikon, breadcrumb satu tingkat tidak ditampilkan, tabel ditumpuk per baris di layar ≤ 600 px, tata letak keranjang, nota di tengah, tombol tampilkan password berupa ikon, filter satu tinggi | Masukan pemakaian di layar HP | `06` §7; `07` §9; `08` §0, P01, P12, P14 | Ketua | ✔ |
 
 ### 2.2 Decision log
 
@@ -81,6 +83,8 @@ Ketua membangun website, dan website itu adalah kebenaran produk. Dokumen analis
 | 20 Des 2026 | CSRF dengan token sinkron di sesi (ADR-011) | Paket `csrf-csrf` (double-submit) | Cookie `__Host-` memerlukan HTTPS, toko memakai http lokal | Ketua |
 | 24 Des 2026 | Revisi token khusus tema Gelap; tema Terang tetap | Ubah kedua tema sekaligus | Revisi dari tim; tema Terang sudah aman | Tim |
 | 24 Des 2026 | Gambar barang disimpan sebagai berkas lokal di `public/uploads/products/`, path relatif di `Product.gambar`, validasi isi berkas dan batas 2 MB (ADR-013) | Base64 di basis data; object storage | Satu toko dan satu proses; sederhana, basis data tetap ringan, backup cukup menyertakan folder unggahan | Ketua |
+| 25 Des 2026 | Commit dan push langsung ke `main`, tanpa cabang `dev` dan pull request | Cabang `dev` + pull request | Kode ditulis satu orang | Ketua |
+| 25 Des 2026 | Di HP, baris tabel ditumpuk dan diberi label kolom | Geser tabel ke samping | Semua isi terbaca tanpa geser; tetap elemen tabel (R-09) | Ketua |
 
 ---
 
@@ -169,7 +173,7 @@ Perbaikan cacat S1 dan S2, penulisan laporan final (§10), README, migrasi dan s
 
 **Selesai** (sebuah fitur):
 
-- [ ] Kode digabung ke `dev` lewat pull request yang ditinjau minimal satu orang.
+- [ ] Kode di-commit ke `main` setelah typecheck dan test lulus.
 - [ ] Unit test untuk aturan bisnis terkait lulus.
 - [ ] TC terkait dijalankan Jasmine dan lulus (atau cacat tercatat).
 - [ ] UI sesuai `08`, lolos checklist `07` §10, dilihat di dua tema.
@@ -182,9 +186,9 @@ Perbaikan cacat S1 dan S2, penulisan laporan final (§10), README, migrasi dan s
 
 | Aspek | Aturan |
 |---|---|
-| Cabang | `main` (selalu bisa dijalankan, hanya diubah lewat PR dari `dev`), `dev` (integrasi), `feature/<modul>-<deskripsi>`, `fix/<deskripsi>` |
+| Cabang | `main` (selalu bisa dijalankan). Kode ditulis satu orang, jadi commit dan push langsung ke `main` setelah `npm run typecheck && npm test` lulus |
 | Commit | Pola `jenis(modul): deskripsi singkat`. Jenis: `feat`, `fix`, `docs`, `test`, `style`, `chore`. Contoh: `feat(sales): tolak jumlah melebihi stok` |
-| Pull request | Kecil dan fokus, memakai templat, ditinjau minimal satu orang. PR UI melampirkan tangkapan layar terang dan gelap serta checklist `07` §10 |
+| Pull request | Tidak dipakai. Perubahan UI tetap diperiksa dengan checklist `07` §10 di tema terang dan gelap |
 | Rilis | Tag `v0.1` (akhir Sprint 1), `v0.2` (akhir Sprint 2), `v1.0` (kumpul) |
 | Dilarang di repo | `.env`, `node_modules/`, `src/generated/`, berkas cadangan basis data (`*.dump`, `*.backup`) |
 | Wajib ada | `.env.example`, `docker-compose.yml`, migrasi, `seed.ts`, `README.md` cara menjalankan dari nol |

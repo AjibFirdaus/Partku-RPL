@@ -164,8 +164,8 @@ Gaya dasar sudah ada di `tokens.css`. Spesifikasi di bawah dipakai Alzeta untuk 
 
 | Komponen | Isi dan aturan | Keadaan yang harus ada |
 |---|---|---|
-| **Menu samping** | Logo teks "PartKu", daftar menu sesuai peran, item aktif berlatar `--surface-2` dengan teks tebal | normal, hover, aktif, fokus |
-| **Top bar** | Kiri: breadcrumb (menjawab "di mana saya"). Kanan: tombol tema, nama pengguna dan peran, keluar | normal, drawer terbuka (mobile) |
+| **Menu samping** | Logo teks "PartKu" dengan nama toko di bawahnya, daftar menu sesuai peran dengan ikon Lucide dan teks, item aktif berteks `--accent`, tebal, berbingkai `--border` | normal, hover, aktif, fokus |
+| **Top bar** | Kiri: breadcrumb, hanya bila lebih dari satu tingkat (satu tingkat sama dengan judul halaman); di HP "PartKu". Kanan: tombol tema, menu pengguna | normal, drawer terbuka (mobile) |
 | **Tombol** | Satu tombol utama per layar (`.btn-primary`). Sekunder (`.btn-secondary`), bahaya (`.btn-danger`, hanya untuk aksi merusak), teks (`.btn-ghost`). Label berupa kata kerja: "Simpan barang", "Terima barang" | normal, hover, fokus, nonaktif (dengan alasan), memproses |
 | **Kolom isian** | Label di atas, pesan bantuan di bawah, galat di bawah kolom dengan teks yang menjelaskan cara memperbaiki | normal, fokus, galat, nonaktif |
 | **Label SKU** (`.kode`) | Dipakai pada SKU di tabel, detail, hasil pencarian Kasir; nomor PO dan transaksi | normal |
@@ -180,7 +180,7 @@ Gaya dasar sudah ada di `tokens.css`. Spesifikasi di bawah dipakai Alzeta untuk 
 | **Keadaan kosong** | Satu kalimat yang menjelaskan *kenapa kosong* dan satu tombol langkah berikutnya | |
 | **Memuat** | Kerangka baris tabel (*skeleton*), bukan roda putar untuk tabel; roda kecil di tombol saat memproses | |
 | **Paginasi** | 20 baris per halaman, tombol Sebelumnya dan Berikutnya, "Menampilkan 21–40 dari 132" | |
-| **Tombol tema** | Satu tombol di top bar. Labelnya menyebut aksi: "Mode gelap" saat terang, "Mode terang" saat gelap, dengan ikon bulan atau matahari | |
+| **Tombol tema** | Satu tombol ikon di top bar (bulan atau matahari). Label aksi "Mode gelap" atau "Mode terang" tetap ada untuk pembaca layar | |
 
 ---
 

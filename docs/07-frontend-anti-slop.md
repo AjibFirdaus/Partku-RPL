@@ -195,7 +195,7 @@ Tidak ada empat kartu angka sejajar. Angka total hari ini boleh besar karena itu
 ## 9. Responsif
 
 - Rancang dari 360 px ke atas. Uji di 360, 768, 1366 px.
-- Tabel lebar bergulir di dalam `.table-wrap`; halaman tidak pernah bergulir ke samping.
+- Di ≤ 600 px, baris tabel ditumpuk menjadi blok berlabel kolom (label diisi `shell.js`). Elemennya tetap `<table>`. Judul kolom disembunyikan secara visual, sehingga urut lewat judul tidak tersedia di HP. Di layar lebih lebar, tabel bergulir di dalam `.table-wrap`; halaman tidak pernah bergulir ke samping.
 - Di layar sempit, kolom tabel yang tidak penting disembunyikan (misalnya lokasi rak), bukan dipaksa kecil.
 - Area sentuh minimal 44 px di Kasir.
 
