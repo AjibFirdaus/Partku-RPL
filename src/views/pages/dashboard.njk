@@ -1,13 +1,59 @@
 {% extends "layouts/base.njk" %}
-{% from "components/macros.njk" import emptyState %}
+{% from "components/macros.njk" import badge, kode %}
 
+{# P02 Dashboard: urut menurut tindakan (07 §5). #}
 {% block content %}
-<div class="page-header">
-  <h1>Dashboard</h1>
-</div>
-{# TODO (KTA-12): ganti dengan isi P02 sesuai 08-page-specs.md. #}
-<div class="empty-state">
-  <p>Dashboard belum dibuat. Halaman ini dikerjakan di Sprint 2.</p>
-  {% if devMode %}<a class="btn btn-secondary" href="/dev/komponen">Buka halaman komponen</a>{% endif %}
-</div>
+<div class="page-header"><h1>Dashboard</h1><span class="text-muted">{{ sekarang | tanggal }}</span></div>
+
+<section>
+  <h2>Perlu tindakan</h2>
+  {% if menipis.length == 0 %}
+  <div class="empty-state"><p>Semua stok aman.</p></div>
+  {% else %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Barang</th><th scope="col">SKU</th><th scope="col" class="num">Stok</th><th scope="col" class="num">Min</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Aksi</span></th></tr></thead>
+      <tbody>
+        {% for b in menipis %}
+        <tr><td><a href="/barang/{{ b.id }}">{{ b.nama }}</a></td><td>{{ kode(b.sku) }}</td><td class="num">{{ b.stok | angka }}</td><td class="num">{{ b.stokMinimum | angka }}</td><td>{{ badge('stok', b.status) }}</td><td class="aksi"><a href="/pembelian/buat?barang={{ b.id }}" aria-label="Buat PO untuk {{ b.nama }}">Buat PO</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p><a href="/laporan?tab=menipis">Lihat semua barang menipis</a></p>
+  {% endif %}
+
+  {% if po.length == 0 %}
+  <p>Tidak ada PO yang menunggu.</p>
+  {% else %}
+  <p>PO menunggu diterima:</p>
+  <ul>
+    {% for p in po %}<li><a href="/pembelian/{{ p.id }}">{{ p.nomor }}</a>, {{ p.supplier.nama }}, {{ p._count.items }} item</li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<section class="section">
+  <h2>Penjualan hari ini</h2>
+  <p class="kasir-angka">{{ hariIni.total | rupiah }}</p>
+  <p>{{ hariIni.jumlah }} transaksi. Kemarin: {{ kemarin.total | rupiah }}.</p>
+</section>
+
+<section class="section">
+  <h2>Transaksi terbaru</h2>
+  {% if terbaru.length == 0 %}
+  <div class="empty-state"><p>Belum ada transaksi hari ini.</p></div>
+  {% else %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Nomor</th><th scope="col">Waktu</th><th scope="col">Kasir</th><th scope="col" class="num">Item</th><th scope="col" class="num">Total</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for s in terbaru %}
+        <tr><td><a href="/penjualan/{{ s.id }}">{{ kode(s.nomor) }}</a></td><td>{{ s.tanggal | tanggalJam }}</td><td>{{ s.kasir.nama }}</td><td class="num">{{ s._count.items }}</td><td class="num">{{ s.total | rupiah }}</td><td>{{ badge('transaksi', s.status) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}
