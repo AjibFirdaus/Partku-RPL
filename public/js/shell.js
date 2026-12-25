@@ -59,4 +59,20 @@
 
   var muatUlang = document.querySelector('[data-reload]');
   if (muatUlang) muatUlang.addEventListener('click', function () { location.reload(); });
+
+  // Di HP, baris tabel ditumpuk (app.css). Tiap sel diberi label dari judul kolomnya, termasuk baris yang baru dibuat.
+  function labeli() {
+    document.querySelectorAll('.table').forEach(function (tabel) {
+      var judul = Array.prototype.map.call(tabel.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+      tabel.querySelectorAll('tbody tr').forEach(function (tr) {
+        Array.prototype.forEach.call(tr.cells, function (td, n) {
+          if (judul[n] && judul[n] !== 'Aksi') td.setAttribute('data-label', judul[n]);
+        });
+      });
+      tabel.classList.add('tumpuk');
+    });
+  }
+  labeli();
+  var konten = document.getElementById('konten');
+  if (konten && window.MutationObserver) new MutationObserver(labeli).observe(konten, { childList: true, subtree: true });
 })();

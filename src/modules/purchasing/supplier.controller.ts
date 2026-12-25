@@ -21,7 +21,7 @@ async function render(
 ): Promise<void> {
   res.status(status).render("pages/suppliers/index", {
     pageTitle: "Supplier",
-    crumbs: [{ label: "Pembelian" }, { label: "Supplier" }],
+    crumbs: [{ label: "Pembelian", href: "/pembelian" }, { label: "Supplier" }],
     supplier: await daftarSupplier(),
     dialogBuka: o.dialog ?? "",
     nilai: o.nilai ?? {},

@@ -5,11 +5,12 @@
   <a class="skip-link" href="#konten">Lewati ke isi halaman</a>
   <div class="shell">
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar-brand">PartKu</div>
+      <div class="sidebar-brand">PartKu<span class="sidebar-toko">{{ storeName }}</span></div>
       <nav aria-label="Menu utama">
+        {% set ikonMenu = {'/dashboard': 'layout-dashboard', '/barang': 'package', '/pembelian': 'truck', '/kasir': 'shopping-cart', '/penjualan': 'receipt', '/laporan': 'chart-column', '/pengguna': 'users'} %}
         <ul class="menu">
           {% for item in menu %}
-          <li><a href="{{ item.href }}"{% if item.aktif %} class="is-active" aria-current="page"{% endif %}>{{ item.label }}</a></li>
+          <li><a href="{{ item.href }}"{% if item.aktif %} class="is-active" aria-current="page"{% endif %}>{{ icon(ikonMenu[item.href]) }}{{ item.label }}</a></li>
           {% endfor %}
         </ul>
       </nav>
@@ -21,7 +22,8 @@
         <button type="button" class="btn btn-ghost btn-icon drawer-toggle" aria-controls="sidebar" aria-expanded="false">
           {{ icon('menu') }}<span class="sr-only">Buka menu</span>
         </button>
-        <nav class="breadcrumb" aria-label="Posisi halaman">
+        <span class="topbar-brand" aria-hidden="true">PartKu</span>
+        <nav class="breadcrumb{% if crumbs.length < 2 %} satu{% endif %}" aria-label="Posisi halaman">
           <ol>
             {% for c in crumbs %}
             <li>{% if c.href and not loop.last %}<a href="{{ c.href }}">{{ c.label }}</a>{% else %}<span aria-current="page">{{ c.label }}</span>{% endif %}</li>
@@ -29,7 +31,7 @@
           </ol>
         </nav>
         <div class="topbar-actions">
-          <button type="button" class="btn btn-secondary" id="theme-toggle">
+          <button type="button" class="btn btn-ghost btn-icon" id="theme-toggle" title="Ganti tema">
             <span data-theme-icon="gelap">{{ icon('moon') }}</span>
             <span data-theme-icon="terang" hidden>{{ icon('sun') }}</span>
             <span data-theme-label>Mode gelap</span>
