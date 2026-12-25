@@ -24,6 +24,7 @@ import { unggahGambarBarang } from "./modules/inventory/inventory.upload.js";
 import { dashboardRoutes } from "./modules/reports/dashboard.routes.js";
 import { salesRoutes } from "./modules/sales/sales.routes.js";
 import { purchasingRoutes } from "./modules/purchasing/purchasing.routes.js";
+import { usersRoutes } from "./modules/users/users.routes.js";
 
 
 export interface OpsiApp {
@@ -115,6 +116,7 @@ export function createApp({ batasLogin = 5 }: OpsiApp = {}) {
   app.use(inventoryRoutes);
   app.use(salesRoutes);
   app.use(purchasingRoutes);
+  app.use(usersRoutes);
   if (env.NODE_ENV !== "production") app.use(devRoutes);
 
   app.use(tidakDitemukan);

@@ -1,0 +1,111 @@
+{% extends "layouts/base.njk" %}
+{% from "components/macros.njk" import inputField, selectField, badge %}
+
+{% block head %}<script src="/js/dialog.js" defer></script>{% endblock %}
+
+{% set peran = [{id: 'admin', nama: 'Admin'}, {id: 'kasir', nama: 'Kasir'}] %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Pengguna</h1>
+  <button type="button" class="btn btn-primary" data-dialog-buka="dialog-tambah">Tambah pengguna</button>
+</div>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th scope="col">Nama</th><th scope="col">Username</th><th scope="col">Peran</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Aksi</span></th></tr></thead>
+    <tbody>
+      {% for p in pengguna %}
+      <tr{% if not p.aktif %} class="baris-nonaktif"{% endif %}>
+        <td>{{ p.nama }}</td>
+        <td>{{ p.username }}</td>
+        <td>{{ 'Admin' if p.role == 'admin' else 'Kasir' }}</td>
+        <td>{% if p.aktif %}Aktif{% else %}{{ badge('aktif', 'nonaktif') }}{% endif %}</td>
+        <td class="aksi">
+          <button type="button" class="btn btn-ghost" data-dialog-buka="dialog-ubah" data-aksi-form="/pengguna/{{ p.id }}/ubah"
+            data-nilai-nama="{{ p.nama }}" data-nilai-username="{{ p.username }}" data-nilai-role="{{ p.role }}" aria-label="Ubah {{ p.nama }}">Ubah</button>
+          <button type="button" class="btn btn-ghost" data-dialog-buka="dialog-reset" data-aksi-form="/pengguna/{{ p.id }}/reset-password"
+            data-teks-nama="{{ p.nama }}" aria-label="Reset password {{ p.nama }}">Reset password</button>
+          {% if p.id != user.id %}
+            {% if p.aktif %}
+            <button type="button" class="btn btn-ghost" data-dialog-buka="dialog-nonaktif" data-aksi-form="/pengguna/{{ p.id }}/status"
+              data-teks-nama="{{ p.nama }}" aria-label="Nonaktifkan {{ p.nama }}">Nonaktifkan</button>
+            {% else %}
+            <form method="post" action="/pengguna/{{ p.id }}/status" class="cluster">
+              <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+              <input type="hidden" name="aktif" value="1">
+              <button type="submit" class="btn btn-ghost">Aktifkan</button>
+            </form>
+            {% endif %}
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% set t = galat if dialogBuka == 'dialog-tambah' else {} %}
+{% set nt = nilai if dialogBuka == 'dialog-tambah' else {} %}
+<dialog class="dialog" id="dialog-tambah" aria-labelledby="judul-tambah"{% if dialogBuka == 'dialog-tambah' %} data-buka-saat-muat{% endif %}>
+  <form method="post" action="/pengguna">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <h2 id="judul-tambah">Tambah pengguna</h2>
+    {{ inputField('nama', 'Nama', nt.nama, t.nama, {id: 'tambah-nama', autofocus: true}) }}
+    {{ inputField('username', 'Username', nt.username, t.username, {id: 'tambah-username'}) }}
+    {{ selectField('role', 'Peran', peran, nt.role, t.role, 'Pilih peran') }}
+    {{ inputField('password', 'Password', '', t.password, {id: 'tambah-password', tipe: 'password', hint: 'Minimal 8 karakter.'}) }}
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-dialog-tutup>Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan pengguna</button>
+    </div>
+  </form>
+</dialog>
+
+{% set u = galat if dialogBuka == 'dialog-ubah' else {} %}
+{% set nu = nilai if dialogBuka == 'dialog-ubah' else {} %}
+<dialog class="dialog" id="dialog-ubah" aria-labelledby="judul-ubah"{% if dialogBuka == 'dialog-ubah' %} data-buka-saat-muat{% endif %}>
+  <form method="post" action="{{ '/pengguna/' ~ ubahId ~ '/ubah' if dialogBuka == 'dialog-ubah' else '' }}">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <h2 id="judul-ubah">Ubah pengguna</h2>
+    {{ inputField('nama', 'Nama', nu.nama, u.nama, {id: 'ubah-nama', autofocus: true}) }}
+    {{ inputField('username', 'Username', nu.username, u.username, {id: 'ubah-username'}) }}
+    <div class="field">
+      <label for="ubah-role">Peran</label>
+      <select id="ubah-role" name="role">
+        {% for r in peran %}<option value="{{ r.id }}"{% if nu.role == r.id %} selected{% endif %}>{{ r.nama }}</option>{% endfor %}
+      </select>
+      {% if u.role %}<span class="error">{{ u.role }}</span>{% endif %}
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-dialog-tutup>Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan pengguna</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="dialog-reset" aria-labelledby="judul-reset"{% if dialogBuka == 'dialog-reset' %} data-buka-saat-muat{% endif %}>
+  <form method="post" action="{{ '/pengguna/' ~ ubahId ~ '/reset-password' if dialogBuka == 'dialog-reset' else '' }}">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <h2 id="judul-reset">Reset password <span data-teks="nama"></span></h2>
+    {{ inputField('password', 'Password baru', '', galat.password if dialogBuka == 'dialog-reset' else '', {id: 'reset-password', tipe: 'password', hint: 'Minimal 8 karakter.', autofocus: true}) }}
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-dialog-tutup>Batal</button>
+      <button type="submit" class="btn btn-primary">Ganti password</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="dialog-nonaktif" aria-labelledby="judul-nonaktif">
+  <form method="post" action="">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <input type="hidden" name="aktif" value="0">
+    <h2 id="judul-nonaktif">Nonaktifkan <span data-teks="nama"></span>?</h2>
+    <p>Akun langsung kehilangan akses. Riwayatnya tetap tersimpan.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-dialog-tutup autofocus>Batal</button>
+      <button type="submit" class="btn btn-danger">Nonaktifkan</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
