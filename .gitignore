@@ -4,3 +4,7 @@ public/uploads/
 Response-Summary.md
 .DS_Store
 .neon
+test-results/
+playwright-report/
+Rencana_Pengujian_PartKu_v0.2_hasil.xlsx
+Rencana_Pengujian_PartKu_v0.2.xlsx

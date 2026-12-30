@@ -86,9 +86,9 @@ export function createApp({ batasLogin = 5 }: OpsiApp = {}) {
   app.get("/health", async (_req, res) => {
     try {
       await prisma.$queryRaw`SELECT 1`;
-      res.json({ status: "ok", db: "connected" });
+      res.json({ status: "ok", db: "terhubung" });
     } catch {
-      res.status(503).json({ status: "error", db: "not connected" });
+      res.status(503).json({ status: "error", db: "tidak terhubung" });
     }
   });
 
